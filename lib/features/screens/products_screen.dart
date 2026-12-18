@@ -1,0 +1,306 @@
+import 'package:flutter/material.dart';
+
+import '../../data/products_data.dart';
+import '../../models/product.dart';
+import '../../services/favorites_service.dart';
+import 'product_details_screen.dart';
+
+class ProductsScreen extends StatefulWidget {
+  final String condition;
+  final String category;
+
+  const ProductsScreen({
+    super.key,
+    required this.condition,
+    required this.category,
+  });
+
+  @override
+  State<ProductsScreen> createState() => _ProductsScreenState();
+}
+
+class _ProductsScreenState extends State<ProductsScreen> {
+  static const Color deepNavy = Color(0xFF0B1F44);
+  static const Color energyOrange = Color(0xFFF57C00);
+  static const Color ecoGreen = Color(0xFF22C55E);
+
+  final List<String> conditions = const [
+    'All',
+    'New',
+    'Used',
+    'Refurbished',
+    'Recycled',
+  ];
+
+  late String selectedCondition;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedCondition = widget.condition;
+  }
+
+  List<Product> get filteredProducts {
+    return sampleProducts.where((product) {
+      final matchesCategory = product.category == widget.category;
+      final matchesCondition = selectedCondition == 'All' ||
+          product.condition == selectedCondition;
+
+      return matchesCategory && matchesCondition;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final products = filteredProducts;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FC),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF8F9FC),
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: deepNavy),
+        ),
+        title: Text(
+          widget.category,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: deepNavy,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Text(
+                  selectedCondition == 'All'
+                      ? 'All ${widget.category} products'
+                      : '$selectedCondition ${widget.category} products',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: deepNavy,
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 52,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: conditions.length,
+                  itemBuilder: (context, index) {
+                    final condition = conditions[index];
+                    final isSelected =
+                        selectedCondition == condition;
+
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(condition),
+                        selected: isSelected,
+                        selectedColor: energyOrange,
+                        labelStyle: TextStyle(
+                          color:
+                              isSelected ? Colors.white : deepNavy,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        onSelected: (_) {
+                          setState(
+                            () => selectedCondition = condition,
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Expanded(
+                child: products.isEmpty
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.search_off,
+                                size: 72,
+                                color: ecoGreen,
+                              ),
+                              SizedBox(height: 16),
+                              Text(
+                                'No products found',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: deepNavy,
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Try another condition or category.',
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: products.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          mainAxisExtent: 262,
+                        ),
+                        itemBuilder: (context, index) {
+                          return _ProductCard(
+                            product: products[index],
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductCard extends StatelessWidget {
+  final Product product;
+
+  const _ProductCard({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductDetailsScreen(product: product),
+          ),
+        );
+      },
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: product.color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    product.condition,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: product.color,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                ValueListenableBuilder<Set<String>>(
+                  valueListenable: FavoritesService.favoriteIds,
+                  builder: (context, favoriteIds, _) {
+                    final isFavorite =
+                        favoriteIds.contains(product.id);
+
+                    return IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () =>
+                          FavoritesService.toggle(product.id),
+                      icon: Icon(
+                        isFavorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        size: 22,
+                        color: isFavorite
+                            ? Colors.red
+                            : const Color(0xFF0B1F44),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Container(
+              height: 64,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: product.color.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                product.icon,
+                size: 42,
+                color: product.color,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              product.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1F44),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(
+                  Icons.star,
+                  size: 16,
+                  color: Color(0xFFF57C00),
+                ),
+                const SizedBox(width: 4),
+                Text('${product.rating}'),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              '\$${product.price}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1F44),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

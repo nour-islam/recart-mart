@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'core/theme/app_theme.dart';
 import 'features/screens/splash_screen.dart';
+import 'services/favorites_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await FavoritesService.load();
   runApp(const RecartMart());
 }
 

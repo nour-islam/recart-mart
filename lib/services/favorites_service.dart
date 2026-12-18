@@ -1,0 +1,34 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class FavoritesService {
+  static const String _key = 'favorite_product_ids';
+
+  static final ValueNotifier<Set<String>> favoriteIds =
+      ValueNotifier<Set<String>>(<String>{});
+
+  static Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedIds = prefs.getStringList(_key) ?? <String>[];
+    favoriteIds.value = savedIds.toSet();
+  }
+
+  static bool isFavorite(String productId) {
+    return favoriteIds.value.contains(productId);
+  }
+
+  static Future<void> toggle(String productId) async {
+    final updated = Set<String>.from(favoriteIds.value);
+
+    if (updated.contains(productId)) {
+      updated.remove(productId);
+    } else {
+      updated.add(productId);
+    }
+
+    favoriteIds.value = updated;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_key, updated.toList());
+  }
+}
