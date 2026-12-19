@@ -7,6 +7,8 @@ import '../../models/product.dart';
 import '../../services/auth_service.dart';
 import '../../services/favorites_service.dart';
 import '../../services/listings_service.dart';
+import '../../services/firebase_service.dart';
+import '../../services/firestore_service.dart';
 import '../../services/orders_service.dart';
 import 'cart_screen.dart';
 import 'login_screen.dart';
@@ -36,8 +38,9 @@ class AccountScreen extends StatelessWidget {
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
-                AuthService.logout();
+              onPressed: () async {
+                await AuthService.logout();
+                if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -266,6 +269,8 @@ class AccountScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 20),
+              _BackendStatusCard(),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -503,9 +508,108 @@ class _OrderCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
+            'Payment: ${order.paymentStatus}',
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
+          const SizedBox(height: 4),
+          Text(
             'Deliver to: ${order.address}, ${order.city}',
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shows whether the app is online on Firebase/Firestore or in local
+/// demo mode, and (online only) offers the one-tap catalogue seed.
+class _BackendStatusCard extends StatefulWidget {
+  @override
+  State<_BackendStatusCard> createState() => _BackendStatusCardState();
+}
+
+class _BackendStatusCardState extends State<_BackendStatusCard> {
+  bool _seeding = false;
+  String? _message;
+
+  Future<void> _seed() async {
+    setState(() {
+      _seeding = true;
+      _message = null;
+    });
+    try {
+      final count = await FirestoreService.seedCatalogue();
+      await ListingsService.loadRemote();
+      if (!mounted) return;
+      setState(() => _message = 'Seeded $count products into Firestore.');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _message = 'Seeding failed: $error');
+    } finally {
+      if (mounted) setState(() => _seeding = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final online = FirebaseService.isAvailable;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                online ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+                color:
+                    online ? const Color(0xFF22C55E) : const Color(0xFFF57C00),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  FirebaseService.modeLabel,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0B1F44),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            online
+                ? 'Products, orders, wishlist and listings sync with Firestore.'
+                : 'Firebase is not configured on this build yet, so data '
+                    'stays on this device. See docs/FIREBASE_SETUP.md.',
+            style: const TextStyle(color: Colors.black54),
+          ),
+          if (online) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _seeding ? null : _seed,
+              icon:
+                  _seeding
+                      ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : const Icon(Icons.upload_outlined),
+              label: const Text('Seed 347 products to Firestore'),
+            ),
+          ],
+          if (_message != null) ...[
+            const SizedBox(height: 8),
+            Text(_message!, style: const TextStyle(color: Colors.black87)),
+          ],
         ],
       ),
     );

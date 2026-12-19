@@ -48,6 +48,7 @@ function seededData() {
     wishlists: {}, // userId -> [productId, ...]
     carts: {}, // userId -> [{ productId, quantity }, ...]
     orders: [],
+    payments: [],
     counters: { order: 1000 },
   };
 }
@@ -60,6 +61,8 @@ function createStore({ dataFile } = {}) {
   } else {
     data = seededData();
   }
+
+  if (!Array.isArray(data.payments)) data.payments = [];
 
   function save() {
     if (!dataFile) return;

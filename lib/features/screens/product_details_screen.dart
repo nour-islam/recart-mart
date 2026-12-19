@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/currency.dart';
 
@@ -28,12 +29,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Product get product => widget.product;
 
   List<Product> get similarProducts {
-    final similar =
+    // Same condition AND same category first (the core model),
+    // then same category in other conditions.
+    final sameBoth =
         ListingsService.allProducts.where((item) {
           return item.id != product.id &&
-              (item.category == product.category ||
-                  item.condition == product.condition);
+              item.category == product.category &&
+              item.condition == product.condition;
         }).toList();
+    final sameCategory =
+        ListingsService.allProducts.where((item) {
+          return item.id != product.id &&
+              item.category == product.category &&
+              item.condition != product.condition;
+        }).toList();
+    final similar = [...sameBoth, ...sameCategory];
 
     if (similar.isNotEmpty) return similar.take(4).toList();
 
@@ -59,6 +69,27 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Close'),
+            ),
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(
+                    text:
+                        'Check out ${product.name} on Recart Mart! '
+                        '${product.condition} - ${product.category} - '
+                        '${formatPrice(product.price)}',
+                  ),
+                );
+                if (!dialogContext.mounted) return;
+                Navigator.pop(dialogContext);
+                _showMessage(
+                  'Product details copied. Paste them anywhere to share.',
+                );
+              },
+              child: const Text(
+                'Copy to Share',
+                style: TextStyle(color: energyOrange),
+              ),
             ),
           ],
         );
@@ -115,7 +146,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   color: product.color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(product.icon, size: 150, color: product.color),
+                clipBehavior: Clip.antiAlias,
+                child:
+                    (product.imageUrl != null && product.imageUrl!.isNotEmpty)
+                        ? Image.network(
+                          product.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder:
+                              (_, __, ___) => Icon(
+                                product.icon,
+                                size: 150,
+                                color: product.color,
+                              ),
+                        )
+                        : Icon(product.icon, size: 150, color: product.color),
               ),
               const SizedBox(height: 16),
               Row(
@@ -265,7 +309,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => setState(() => quantity++),
+                    onPressed:
+                        quantity < 10 ? () => setState(() => quantity++) : null,
                     icon: const Icon(Icons.add_circle_outline),
                   ),
                 ],
@@ -297,7 +342,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         radius: 26,
                         backgroundColor: deepNavy,
                         child: Text(
-                          product.sellerName[0],
+                          product.sellerName.isEmpty
+                              ? 'S'
+                              : product.sellerName[0],
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,

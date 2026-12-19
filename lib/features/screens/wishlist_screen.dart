@@ -6,6 +6,7 @@ import '../../models/product.dart';
 import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
 import '../../services/listings_service.dart';
+import 'categories_screen.dart';
 import 'product_details_screen.dart';
 
 class WishlistScreen extends StatelessWidget {
@@ -40,13 +41,17 @@ class WishlistScreen extends StatelessWidget {
                   .toList();
 
           if (favoriteProducts.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.favorite_border, size: 80, color: energyOrange),
+                  const Icon(
+                    Icons.favorite_border,
+                    size: 80,
+                    color: energyOrange,
+                  ),
                   SizedBox(height: 16),
-                  Text(
+                  const Text(
                     'Your wishlist is empty',
                     style: TextStyle(
                       fontSize: 20,
@@ -55,7 +60,22 @@ class WishlistScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 8),
-                  Text('Tap the heart on any product to save it here.'),
+                  const Text('Tap the heart on any product to save it here.'),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed:
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CategoriesScreen(),
+                          ),
+                        ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: energyOrange,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Browse Products'),
+                  ),
                 ],
               ),
             );
@@ -175,15 +195,21 @@ class _WishlistCard extends StatelessWidget {
             const Spacer(),
             Row(
               children: [
-                Text(
-                  formatPrice(product.price),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0B1F44),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatPrice(product.price),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0B1F44),
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 4),
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),

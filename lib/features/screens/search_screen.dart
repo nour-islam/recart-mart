@@ -29,9 +29,22 @@ class _SearchScreenState extends State<SearchScreen> {
     'Recycled',
   ];
 
+  static const List<String> categories = [
+    'All',
+    'Electronics',
+    'Fashion',
+    'Home & Furniture',
+    'Appliances',
+    'Mobiles',
+    'Accessories',
+    'Sports',
+    'Beauty & Care',
+  ];
+
   late final TextEditingController _searchController;
   String _query = '';
   String _selectedCondition = 'All';
+  String _selectedCategory = 'All';
 
   @override
   void initState() {
@@ -52,7 +65,9 @@ class _SearchScreenState extends State<SearchScreen> {
       final matchesCondition =
           _selectedCondition == 'All' ||
           product.condition == _selectedCondition;
-      if (!matchesCondition) return false;
+      final matchesCategory =
+          _selectedCategory == 'All' || product.category == _selectedCategory;
+      if (!matchesCondition || !matchesCategory) return false;
       if (query.isEmpty) return true;
       return product.name.toLowerCase().contains(query) ||
           product.category.toLowerCase().contains(query) ||
@@ -148,6 +163,33 @@ class _SearchScreenState extends State<SearchScreen> {
                   },
                 ),
               ),
+              SizedBox(
+                height: 52,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: categories.length,
+                  itemBuilder: (context, index) {
+                    final category = categories[index];
+                    final isSelected = _selectedCategory == category;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: isSelected,
+                        selectedColor: deepNavy,
+                        labelStyle: TextStyle(
+                          color: isSelected ? Colors.white : deepNavy,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        onSelected: (_) {
+                          setState(() => _selectedCategory = category);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
               Expanded(
                 child: ValueListenableBuilder<List<Product>>(
                   valueListenable: ListingsService.userProducts,
@@ -155,15 +197,19 @@ class _SearchScreenState extends State<SearchScreen> {
                     final results = _results;
 
                     if (results.isEmpty) {
-                      return const Center(
+                      return Center(
                         child: Padding(
                           padding: EdgeInsets.all(24),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.search_off, size: 72, color: ecoGreen),
+                              const Icon(
+                                Icons.search_off,
+                                size: 72,
+                                color: ecoGreen,
+                              ),
                               SizedBox(height: 16),
-                              Text(
+                              const Text(
                                 'No products found',
                                 style: TextStyle(
                                   fontSize: 20,
@@ -172,9 +218,25 @@ class _SearchScreenState extends State<SearchScreen> {
                                 ),
                               ),
                               SizedBox(height: 8),
-                              Text(
-                                'Try a different word or condition.',
+                              const Text(
+                                'Try a different word, condition or category.',
                                 textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 16),
+                              ElevatedButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {
+                                    _query = '';
+                                    _selectedCondition = 'All';
+                                    _selectedCategory = 'All';
+                                  });
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: energyOrange,
+                                  foregroundColor: Colors.white,
+                                ),
+                                child: const Text('Clear Search & Filters'),
                               ),
                             ],
                           ),

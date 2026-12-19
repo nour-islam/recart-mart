@@ -45,6 +45,8 @@ class Order {
   final String address;
   final String city;
   final String status;
+  final String paymentStatus;
+  final String? paymentReference;
 
   const Order({
     required this.id,
@@ -59,7 +61,32 @@ class Order {
     required this.address,
     required this.city,
     this.status = 'Processing',
+    this.paymentStatus = 'Unpaid',
+    this.paymentReference,
   });
+
+  Order copyWith({
+    String? status,
+    String? paymentStatus,
+    String? paymentReference,
+  }) {
+    return Order(
+      id: id,
+      date: date,
+      items: items,
+      subtotal: subtotal,
+      deliveryFee: deliveryFee,
+      total: total,
+      paymentMethod: paymentMethod,
+      customerName: customerName,
+      phone: phone,
+      address: address,
+      city: city,
+      status: status ?? this.status,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      paymentReference: paymentReference ?? this.paymentReference,
+    );
+  }
 
   int get totalItems => items.fold(0, (sum, item) => sum + item.quantity);
 
@@ -77,6 +104,8 @@ class Order {
       'address': address,
       'city': city,
       'status': status,
+      'paymentStatus': paymentStatus,
+      'paymentReference': paymentReference,
     };
   }
 
@@ -98,6 +127,8 @@ class Order {
       address: json['address'] as String? ?? '',
       city: json['city'] as String? ?? '',
       status: json['status'] as String? ?? 'Processing',
+      paymentStatus: json['paymentStatus'] as String? ?? 'Unpaid',
+      paymentReference: json['paymentReference'] as String?,
     );
   }
 }

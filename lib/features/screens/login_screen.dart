@@ -51,9 +51,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             if (email.isNotEmpty && email.contains('@'))
               TextButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pop(dialogContext);
-                  _showMessage('Password reset link sent to $email');
+                  final message = await AuthService.sendPasswordReset(email);
+                  if (mounted) _showMessage(message);
                 },
                 child: const Text(
                   'Send Reset Link',
@@ -88,19 +89,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => isLoading = true);
 
-    final success = await AuthService.login(email: email, password: password);
+    final error = await AuthService.login(email: email, password: password);
 
     if (!mounted) return;
 
     setState(() => isLoading = false);
 
-    if (success) {
+    if (error == null) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
     } else {
-      _showMessage('Login failed. Please try again');
+      _showMessage(error);
     }
   }
 
@@ -280,8 +281,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               const Text("Don't have an account?"),
                               TextButton(

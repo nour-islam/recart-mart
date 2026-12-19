@@ -216,3 +216,17 @@ backend/
 - Card payment is recorded as a payment method only — no payment
   gateway is integrated.
 - Product photos are not uploaded yet (the app uses category icons).
+
+
+## Paymob card payments
+
+Endpoints: `POST /payments/paymob/intention`,
+`POST /payments/paymob/webhook?hmac=...` (HMAC-SHA512 verified),
+`GET /payments/paymob/status/:specialReference`, and the
+`GET /payment/complete` redirect landing page.
+
+Set `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_INTEGRATION_ID`,
+`PAYMOB_HMAC_SECRET` and `PUBLIC_BASE_URL` in the hosting dashboard
+(see `.env.example`). Without them the intention endpoint returns
+`501 PAYMENT_NOT_CONFIGURED` and the app stays in Test Mode.
+Full guide: [`../docs/PAYMENT_PAYMOB.md`](../docs/PAYMENT_PAYMOB.md).

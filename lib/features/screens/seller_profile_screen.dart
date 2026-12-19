@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/currency.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../services/firestore_service.dart';
 import '../../services/listings_service.dart';
+import 'categories_screen.dart';
 import 'product_details_screen.dart';
 
 class SellerProfileScreen extends StatefulWidget {
@@ -20,6 +24,39 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
   static const Color ecoGreen = Color(0xFF22C55E);
 
   bool isFollowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFollowing();
+  }
+
+  Future<void> _loadFollowing() async {
+    final prefs = await SharedPreferences.getInstance();
+    final followed = prefs.getStringList('followed_sellers') ?? <String>[];
+    final remote = await FirestoreService.fetchFollowing();
+    if (!mounted) return;
+    setState(
+      () =>
+          isFollowing =
+              followed.contains(widget.sellerName) ||
+              remote.contains(widget.sellerName),
+    );
+  }
+
+  Future<void> _toggleFollow() async {
+    setState(() => isFollowing = !isFollowing);
+    final prefs = await SharedPreferences.getInstance();
+    final followed =
+        (prefs.getStringList('followed_sellers') ?? <String>[]).toSet();
+    if (isFollowing) {
+      followed.add(widget.sellerName);
+    } else {
+      followed.remove(widget.sellerName);
+    }
+    await prefs.setStringList('followed_sellers', followed.toList());
+    await FirestoreService.setFollowing(widget.sellerName, isFollowing);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +103,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                       radius: 42,
                       backgroundColor: energyOrange,
                       child: Text(
-                        widget.sellerName[0],
+                        widget.sellerName.isEmpty ? 'S' : widget.sellerName[0],
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 34,
@@ -112,9 +149,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                       width: double.infinity,
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () {
-                          setState(() => isFollowing = !isFollowing);
-                        },
+                        onPressed: _toggleFollow,
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               isFollowing ? ecoGreen : energyOrange,
@@ -142,9 +177,24 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              if (sellerProducts.isEmpty)
-                const Text('No products available from this seller yet.')
-              else
+              if (sellerProducts.isEmpty) ...[
+                const Text('No products available from this seller yet.'),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed:
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CategoriesScreen(),
+                        ),
+                      ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: energyOrange,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Browse Categories'),
+                ),
+              ] else
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

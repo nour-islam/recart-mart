@@ -43,6 +43,7 @@ class _SellScreenState extends State<SellScreen> {
   final _priceController = TextEditingController();
   final _oldPriceController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _imageUrlController = TextEditingController();
 
   String _selectedCondition = 'Used';
   String _selectedCategory = 'Electronics';
@@ -54,6 +55,7 @@ class _SellScreenState extends State<SellScreen> {
     _priceController.dispose();
     _oldPriceController.dispose();
     _descriptionController.dispose();
+    _imageUrlController.dispose();
     super.dispose();
   }
 
@@ -74,6 +76,10 @@ class _SellScreenState extends State<SellScreen> {
       oldPrice: oldPrice,
       description: _descriptionController.text.trim(),
       sellerName: AuthService.displayName,
+      imageUrl:
+          _imageUrlController.text.trim().isEmpty
+              ? null
+              : _imageUrlController.text.trim(),
     );
 
     if (!mounted) return;
@@ -83,6 +89,7 @@ class _SellScreenState extends State<SellScreen> {
     _priceController.clear();
     _oldPriceController.clear();
     _descriptionController.clear();
+    _imageUrlController.clear();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -371,6 +378,28 @@ class _SellScreenState extends State<SellScreen> {
                       validator: (value) {
                         if (value == null || value.trim().length < 10) {
                           return 'Please write a short description';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _imageUrlController,
+                      keyboardType: TextInputType.url,
+                      textInputAction: TextInputAction.done,
+                      decoration: _inputDecoration(
+                        label: 'Photo URL (optional)',
+                        hint:
+                            'https://... (or upload later via Firebase Storage)',
+                        icon: Icons.image_outlined,
+                      ),
+                      validator: (value) {
+                        final text = (value ?? '').trim();
+                        if (text.isEmpty) return null;
+                        final uri = Uri.tryParse(text);
+                        if (uri == null ||
+                            !(uri.scheme == 'http' || uri.scheme == 'https')) {
+                          return 'Enter a valid http(s) image URL';
                         }
                         return null;
                       },

@@ -6,6 +6,7 @@ import '../../models/product.dart';
 import '../../services/listings_service.dart';
 import '../../services/orders_service.dart';
 import 'account_screen.dart';
+import 'categories_screen.dart';
 import 'sell_screen.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -82,7 +83,17 @@ class NotificationsScreen extends StatelessWidget {
                             );
                           },
                         ),
-                      const _NotificationTile(
+                      _NotificationTile(
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (_) => const CategoriesScreen(
+                                      initialCondition: 'Recycled',
+                                    ),
+                              ),
+                            ),
                         icon: Icons.eco_outlined,
                         color: ecoGreen,
                         title: 'Choose smart, save the planet',
@@ -91,7 +102,14 @@ class NotificationsScreen extends StatelessWidget {
                             'saves money and reduces waste. '
                             'Buy • Sell • Recycle',
                       ),
-                      const _NotificationTile(
+                      _NotificationTile(
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const CategoriesScreen(),
+                              ),
+                            ),
                         icon: Icons.local_shipping_outlined,
                         color: deepNavy,
                         title: 'Free delivery',
@@ -99,7 +117,17 @@ class NotificationsScreen extends StatelessWidget {
                             'Orders of EGP 5,000 or more are delivered '
                             'for free anywhere in Egypt.',
                       ),
-                      const _NotificationTile(
+                      _NotificationTile(
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (_) => const CategoriesScreen(
+                                      initialCondition: 'Refurbished',
+                                    ),
+                              ),
+                            ),
                         icon: Icons.verified_outlined,
                         color: deepNavy,
                         title: 'Recart Certified',

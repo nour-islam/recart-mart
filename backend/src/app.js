@@ -11,6 +11,7 @@ const { sellersRouter } = require('./routes/sellers');
 const { wishlistRouter } = require('./routes/wishlist');
 const { cartRouter } = require('./routes/cart');
 const { ordersRouter } = require('./routes/orders');
+const { paymentsRouter } = require('./routes/payments');
 
 /**
  * Build the Express app around a store + JWT secret.
@@ -95,6 +96,19 @@ function createApp({ store, jwtSecret }) {
   app.use('/wishlist', wishlistRouter(store, jwtSecret));
   app.use('/cart', cartRouter(store, jwtSecret));
   app.use('/orders', ordersRouter(store, jwtSecret));
+  app.use('/payments', paymentsRouter(store));
+
+  // Landing page after Paymob Unified Checkout redirect. The webhook,
+  // not this page, decides whether an order is paid.
+  app.get('/payment/complete', (req, res) => {
+    res.type('html').send(
+      '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+        '<title>ReCart Mart Payment</title></head><body>' +
+        '<h1>Thank you</h1><p>Your payment is being confirmed. ' +
+        'You can return to the ReCart Mart app and check My Orders.</p>' +
+        '</body></html>',
+    );
+  });
 
   // ---- Fallbacks ----------------------------------------------------------
   app.use((req, res) =>

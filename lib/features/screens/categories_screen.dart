@@ -272,12 +272,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               InkWell(
                 onTap: () {
                   setState(() => selectedCondition = 'Recycled');
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Showing recycled products. '
-                        'Pick a category to explore them.',
-                      ),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (_) => const ProductsScreen(
+                            condition: 'Recycled',
+                            category: 'All',
+                          ),
                     ),
                   );
                 },

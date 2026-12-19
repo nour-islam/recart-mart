@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/products_data.dart';
 import '../models/product.dart';
+import 'auth_service.dart';
+import 'firestore_service.dart';
 
 /// Products added by the current user from the Sell screen.
 ///
@@ -18,11 +20,32 @@ class ListingsService {
   static final ValueNotifier<List<Product>> userProducts =
       ValueNotifier<List<Product>>(<Product>[]);
 
-  /// Sample products plus everything the user listed for sale.
-  static List<Product> get allProducts => [
-    ...userProducts.value,
-    ...sampleProducts,
-  ];
+  /// Products loaded from Firestore (empty in local demo mode or
+  /// before the catalogue is seeded).
+  static final ValueNotifier<List<Product>> remoteProducts =
+      ValueNotifier<List<Product>>(<Product>[]);
+
+  /// User listings first, then Firestore products when available,
+  /// otherwise the built-in 347-product catalogue. De-duplicated by id
+  /// so a seeded product never appears twice.
+  static List<Product> get allProducts {
+    final seen = <String>{};
+    final result = <Product>[];
+    final source =
+        remoteProducts.value.isNotEmpty ? remoteProducts.value : sampleProducts;
+    for (final product in [...userProducts.value, ...source]) {
+      if (seen.add(product.id)) result.add(product);
+    }
+    return result;
+  }
+
+  /// Load the Firestore catalogue (condition x category data lives in
+  /// each product document). Safe no-op in demo mode; on any failure
+  /// the built-in catalogue stays in use.
+  static Future<void> loadRemote() async {
+    final products = await FirestoreService.fetchProducts();
+    if (products.isNotEmpty) remoteProducts.value = products;
+  }
 
   static Product? findById(String productId) {
     for (final product in allProducts) {
@@ -56,6 +79,7 @@ class ListingsService {
     required int oldPrice,
     required String description,
     required String sellerName,
+    String? imageUrl,
   }) async {
     final product = Product(
       id: 'user-${DateTime.now().millisecondsSinceEpoch}',
@@ -73,16 +97,20 @@ class ListingsService {
       sellerName: sellerName,
       sellerRating: 0,
       sellerSales: 0,
+      imageUrl: imageUrl,
+      sellerId: AuthService.currentUserId,
     );
 
     userProducts.value = [product, ...userProducts.value];
     await _save();
+    await FirestoreService.upsertListing(product);
   }
 
   static Future<void> removeListing(String productId) async {
     userProducts.value =
         userProducts.value.where((p) => p.id != productId).toList();
     await _save();
+    await FirestoreService.deleteListing(productId);
   }
 
   static Future<void> _save() async {
@@ -101,6 +129,8 @@ class ListingsService {
       'oldPrice': product.oldPrice,
       'description': product.description,
       'sellerName': product.sellerName,
+      'imageUrl': product.imageUrl,
+      'sellerId': product.sellerId,
     };
   }
 
@@ -126,6 +156,8 @@ class ListingsService {
       sellerName: json['sellerName'] as String? ?? 'Me',
       sellerRating: 0,
       sellerSales: 0,
+      imageUrl: json['imageUrl'] as String?,
+      sellerId: json['sellerId'] as String?,
     );
   }
 

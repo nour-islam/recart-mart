@@ -28,7 +28,7 @@ the same time — and keeps good products in use instead of in landfill.
 
 - **Splash screen** with animated logo and brand identity
   (Deep Navy `#0B1F44`, Energy Orange `#F57C00`, Eco Green `#22C55E`)
-- **Login / Register** with form validation and password visibility toggle
+- **Login / Register** with Firebase Auth (local demo fallback), form validation, password visibility toggle and real password-reset email in Firebase mode
 - **Home** with fixed header and bottom navigation, search, cart badge,
   condition shortcuts and trending products
 - **Categories** — shop by condition first, then by category
@@ -45,8 +45,10 @@ the same time — and keeps good products in use instead of in landfill.
 - **Cart** — add from anywhere, change quantities, remove items,
   subtotal / delivery / total (free delivery on orders of EGP 5,000+);
   the cart survives app restarts
-- **Checkout** — delivery form with validation, Cash on Delivery or Card,
-  order confirmation with order number
+- **Checkout** — delivery form with validation, Cash on Delivery or
+  **Card via Paymob** (clearly-labelled Test Mode until merchant keys
+  are configured; see `docs/PAYMENT_PAYMOB.md`), order confirmation
+  with order number and payment status
 - **Account** — profile header, stats, my orders with full details,
   links to cart, wishlist and selling, and logout
 - **Sell / Seller Dashboard** — publish a product by choosing its
@@ -74,13 +76,24 @@ the same time — and keeps good products in use instead of in landfill.
 ## Tech Stack
 
 - **Flutter / Dart** (Material 3)
+- **Firebase / Firestore (primary backend)**: Firebase Auth,
+  Cloud Firestore (`products`, `users`, `orders`, wishlist/cart/following
+  subcollections) and Firebase Storage for listing photos. Setup and
+  the one-tap 347-product seed are in
+  [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md); security rules are
+  in `firestore.rules` / `storage.rules`
+- **Paymob card payments**: Intention API + Unified Checkout via the
+  backend, HMAC-verified webhook, secret keys only in backend env vars.
+  Test Mode demo works today; live activation steps and required keys
+  are in [`docs/PAYMENT_PAYMOB.md`](docs/PAYMENT_PAYMOB.md)
 - **Node.js + Express REST API** in [`backend/`](backend/README.md):
   JWT authentication, products filtered by condition × category,
-  sellers, wishlist, cart and orders — with Swagger docs at `/docs`
-  and a seeded catalogue of 320 products (10 per condition × category)
-- **shared_preferences** for local persistence: favorites, cart, orders
+  sellers, wishlist, cart, orders and Paymob payment endpoints — with
+  Swagger docs at `/docs` and a seeded catalogue of 320 products
+  (10 per condition × category)
+- **shared_preferences** local demo fallback: favorites, cart, orders
   and user listings are stored on the device, so the app demo works
-  fully offline even before the API is hosted
+  fully offline even before Firebase config is generated
 - Clean structure: `lib/core` (colors, theme, currency),
   `lib/models`, `lib/data`, `lib/services`, `lib/features/screens`
 
@@ -129,19 +142,13 @@ flutter run --dart-define=RECART_API_URL=https://your-api.onrender.com
 
 ## Roadmap
 
-- **Deploy the API** to a free host (Render/Railway steps in
-  [`backend/README.md`](backend/README.md)) and switch the app's data
-  source from the local catalogue to `ApiService`
-- **Firebase (optional alternative)**: Firebase Authentication,
-  Cloud Firestore and Storage could replace or complement the custom
-  API later:
-
-  ```bash
-  flutter pub add firebase_core firebase_auth cloud_firestore
-  ```
-
-- Product photos uploaded by sellers
-- Online card payment gateway
+- **Finish Firebase activation**: enable Email/Password, publish
+  `firestore.rules`, run `flutterfire configure --project=recart-mart`,
+  commit the generated config, then tap "Seed 347 products to
+  Firestore" in Account (see `docs/FIREBASE_SETUP.md`)
+- **Activate live Paymob payments** with merchant keys on a deployed
+  backend (see `docs/PAYMENT_PAYMOB.md`)
+- Product photos uploaded by sellers (Storage layer + rules are ready)
 - Order tracking and delivery status updates
 
 ---

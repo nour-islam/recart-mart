@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/currency.dart';
 
 import '../../services/cart_service.dart';
+import 'categories_screen.dart';
 import 'checkout_screen.dart';
 import 'product_details_screen.dart';
 
@@ -63,7 +64,13 @@ class CartScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed:
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CategoriesScreen(),
+                            ),
+                          ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: energyOrange,
                         foregroundColor: Colors.white,

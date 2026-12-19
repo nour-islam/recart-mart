@@ -45,7 +45,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   List<Product> get filteredProducts {
     return ListingsService.allProducts.where((product) {
-      final matchesCategory = product.category == widget.category;
+      final matchesCategory =
+          widget.category == 'All' || product.category == widget.category;
       final matchesCondition =
           selectedCondition == 'All' || product.condition == selectedCondition;
 
@@ -81,7 +82,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: Text(
-                  selectedCondition == 'All'
+                  widget.category == 'All'
+                      ? '$selectedCondition products (all categories)'
+                      : selectedCondition == 'All'
                       ? 'All ${widget.category} products'
                       : '$selectedCondition ${widget.category} products',
                   style: const TextStyle(
@@ -122,19 +125,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
               Expanded(
                 child:
                     products.isEmpty
-                        ? const Center(
+                        ? Center(
                           child: Padding(
                             padding: EdgeInsets.all(24),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.search_off,
                                   size: 72,
                                   color: ecoGreen,
                                 ),
                                 SizedBox(height: 16),
-                                Text(
+                                const Text(
                                   'No products found',
                                   style: TextStyle(
                                     fontSize: 20,
@@ -143,9 +146,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   ),
                                 ),
                                 SizedBox(height: 8),
-                                Text(
+                                const Text(
                                   'Try another condition or category.',
                                   textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                ElevatedButton(
+                                  onPressed:
+                                      () => setState(
+                                        () => selectedCondition = 'All',
+                                      ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: energyOrange,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: const Text('Show All Conditions'),
                                 ),
                               ],
                             ),
@@ -278,15 +293,21 @@ class _ProductCard extends StatelessWidget {
             const Spacer(),
             Row(
               children: [
-                Text(
-                  formatPrice(product.price),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0B1F44),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatPrice(product.price),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0B1F44),
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 4),
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),

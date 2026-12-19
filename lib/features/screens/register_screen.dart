@@ -67,7 +67,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => isLoading = true);
 
-    final success = await AuthService.register(
+    final error = await AuthService.register(
       name: name,
       email: email,
       password: password,
@@ -77,14 +77,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => isLoading = false);
 
-    if (success) {
+    if (error == null) {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const HomeScreen()),
         (route) => false,
       );
     } else {
-      _showMessage('Registration failed. Please try again');
+      _showMessage(error);
     }
   }
 
@@ -292,8 +292,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             const Text('Already have an account?'),
                             TextButton(

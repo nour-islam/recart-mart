@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 
 import '../../models/order.dart';
 import '../../services/cart_service.dart';
+import '../../services/auth_service.dart';
 import '../../services/orders_service.dart';
+import '../../services/payment_service.dart';
+import 'payment_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -26,6 +29,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _cityController = TextEditingController();
 
   String _paymentMethod = 'Cash on Delivery';
+
+  @override
+  void initState() {
+    super.initState();
+    if (AuthService.displayName != 'Guest') {
+      _nameController.text = AuthService.displayName;
+    }
+  }
+
   bool _isPlacingOrder = false;
 
   @override
@@ -41,18 +53,54 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (CartService.cartItems.isEmpty) return;
 
+    // Card: run the gateway first. In Test Mode this is the in-app
+    // demo card form; live, it opens Paymob Unified Checkout.
+    PaymentResult? payment;
+    if (_paymentMethod == 'Card') {
+      payment = await Navigator.push<PaymentResult>(
+        context,
+        MaterialPageRoute(
+          builder:
+              (_) => PaymentScreen(
+                amountEgp: CartService.total,
+                orderReference: 'RM-${DateTime.now().millisecondsSinceEpoch}',
+                customerName: _nameController.text.trim(),
+                email: AuthService.currentUser ?? 'customer@recartmart.app',
+                phone: _phoneController.text.trim(),
+                city: _cityController.text.trim(),
+              ),
+        ),
+      );
+      if (!mounted) return;
+      if (payment == null || !payment.success) {
+        // Cancelled or declined: keep the cart so she can retry.
+        if (payment != null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(payment.message)));
+        }
+        return;
+      }
+    }
+
     setState(() => _isPlacingOrder = true);
 
     final order = await OrdersService.placeOrder(
-      paymentMethod: _paymentMethod,
+      paymentMethod:
+          _paymentMethod == 'Card' ? PaymentService.modeLabel : _paymentMethod,
       customerName: _nameController.text.trim(),
       phone: _phoneController.text.trim(),
       address: _addressController.text.trim(),
       city: _cityController.text.trim(),
+      paymentStatus:
+          _paymentMethod == 'Card' ? payment!.status : 'Pay on Delivery',
+      paymentReference: payment?.reference,
+      status: (payment?.pending ?? false) ? 'Payment Pending' : 'Processing',
     );
     await CartService.clear();
 
     if (!mounted) return;
+    setState(() => _isPlacingOrder = false);
 
     Navigator.pushReplacement(
       context,
@@ -83,19 +131,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           final cartItems = CartService.cartItems;
 
           if (cartItems.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.shopping_cart_outlined,
                       size: 80,
                       color: energyOrange,
                     ),
                     SizedBox(height: 16),
-                    Text(
+                    const Text(
                       'Your cart is empty',
                       style: TextStyle(
                         fontSize: 20,
@@ -104,7 +152,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                     ),
                     SizedBox(height: 8),
-                    Text('Add products to your cart before checkout.'),
+                    const Text('Add products to your cart before checkout.'),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: energyOrange,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Continue Shopping'),
+                    ),
                   ],
                 ),
               ),
@@ -271,8 +328,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const SizedBox(height: 10),
                     _PaymentOption(
                       icon: Icons.credit_card_outlined,
-                      title: 'Card',
-                      subtitle: 'Pay with your debit or credit card',
+                      title: 'Card (Paymob)',
+                      subtitle:
+                          PaymentService.isLiveConfigured
+                              ? 'Secure checkout by Paymob'
+                              : 'Test Mode demo gateway — no real charge',
                       isSelected: _paymentMethod == 'Card',
                       onTap: () => setState(() => _paymentMethod = 'Card'),
                     ),
@@ -424,6 +484,11 @@ class _OrderConfirmationScreen extends StatelessWidget {
                         _SummaryRow(
                           label: 'Payment',
                           value: order.paymentMethod,
+                        ),
+                        const SizedBox(height: 6),
+                        _SummaryRow(
+                          label: 'Payment Status',
+                          value: order.paymentStatus,
                         ),
                         const SizedBox(height: 6),
                         _SummaryRow(

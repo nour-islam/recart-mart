@@ -16,6 +16,8 @@ class Product {
   final String sellerName;
   final double sellerRating;
   final int sellerSales;
+  final String? imageUrl;
+  final String? sellerId;
 
   const Product({
     required this.id,
@@ -33,6 +35,8 @@ class Product {
     required this.sellerName,
     required this.sellerRating,
     required this.sellerSales,
+    this.imageUrl,
+    this.sellerId,
   });
 
   int get discountPercent {

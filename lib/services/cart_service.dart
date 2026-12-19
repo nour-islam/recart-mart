@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/product.dart';
+import 'firestore_service.dart';
 import 'listings_service.dart';
 
 class CartItem {
@@ -92,5 +93,6 @@ class CartService {
   static Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, jsonEncode(items.value));
+    await FirestoreService.saveCart(items.value);
   }
 }

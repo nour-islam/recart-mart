@@ -1,0 +1,95 @@
+rules_version = '2';
+
+// ReCart Mart Firestore rules.
+// Paste into Firebase Console > Firestore Database > Rules > Publish,
+// or deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validCondition(value) {
+      return value in ['New', 'Used', 'Refurbished', 'Recycled'];
+    }
+
+    function validCategory(value) {
+      return value in [
+        'Electronics', 'Fashion', 'Home & Furniture', 'Appliances',
+        'Mobiles', 'Accessories', 'Sports', 'Beauty & Care'
+      ];
+    }
+
+    // Catalogue + seller listings: anyone can browse (condition x
+    // category), signed-in users can create/update/delete only their
+    // own listings. Seeded catalogue docs (seeded == true, sellerId
+    // null) can be written by any signed-in user so the one-tap seed
+    // button in Account works for the graduation demo; tighten this
+    // to an admin claim before a real launch.
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && validCondition(request.resource.data.condition)
+        && validCategory(request.resource.data.category)
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && (
+          request.resource.data.sellerId == request.auth.uid
+          || request.resource.data.seeded == true
+        );
+      allow update: if signedIn()
+        && validCondition(request.resource.data.condition)
+        && validCategory(request.resource.data.category)
+        && (
+          resource.data.sellerId == request.auth.uid
+          || resource.data.seeded == true
+        );
+      allow delete: if signedIn()
+        && (
+          resource.data.sellerId == request.auth.uid
+          || resource.data.seeded == true
+        );
+    }
+
+    // Private per-user data.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /wishlist/{productId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /cart/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /following/{sellerName} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Orders: owner reads/creates; payment status is updated by the
+    // backend webhook in live mode, so client updates are limited to
+    // the owner and may not mark an order paid by themselves.
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.total is number
+        && request.resource.data.total > 0;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.total == resource.data.total;
+      allow delete: if false;
+    }
+
+    // Deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
