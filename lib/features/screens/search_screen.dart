@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell.dart';
+
 import '../../core/currency.dart';
 import '../../models/product.dart';
 import '../../services/cart_service.dart';
@@ -79,21 +81,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FC),
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: deepNavy),
-        ),
-        title: const Text(
-          'Search',
-          style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
-        ),
-        centerTitle: true,
-      ),
+    return AppShell(
+      title: 'Search',
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell.dart';
+
 import '../../core/currency.dart';
 import 'package:flutter/services.dart';
 
@@ -8,7 +10,6 @@ import '../../services/cart_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/orders_service.dart';
 import '../../services/payment_service.dart';
-import 'account_screen.dart';
 import 'payment_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -133,21 +134,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FC),
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: deepNavy),
-        ),
-        title: const Text(
-          'Checkout',
-          style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
-        ),
-        centerTitle: true,
-      ),
+    return AppShell(
+      title: 'Checkout',
       body: ValueListenableBuilder<Map<String, int>>(
         valueListenable: CartService.items,
         builder: (context, items, _) {
@@ -451,8 +439,9 @@ class _OrderConfirmationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
+    return AppShell(
+      title: 'Order Confirmation',
+      showBack: false,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -556,12 +545,7 @@ class _OrderConfirmationScreen extends StatelessWidget {
                     height: 52,
                     child: OutlinedButton(
                       onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const AccountScreen(),
-                          ),
-                        );
+                        AppShell.goToTab(context, 4);
                       },
                       child: const Text('View My Orders'),
                     ),

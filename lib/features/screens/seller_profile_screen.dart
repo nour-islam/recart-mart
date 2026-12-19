@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell.dart';
+
 import '../../core/currency.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,21 +72,8 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
     final sellerRating = seller?.sellerRating ?? 0;
     final sellerSales = seller?.sellerSales ?? 0;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: deepNavy,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-        ),
-        title: const Text(
-          'Seller Profile',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-      ),
+    return AppShell(
+      title: 'Seller Profile',
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),

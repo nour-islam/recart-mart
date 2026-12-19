@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell.dart';
+
 import '../../core/currency.dart';
 
 import '../../models/product.dart';
@@ -83,21 +85,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget _buildPage(BuildContext context) {
     final products = filteredProducts;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FC),
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: deepNavy),
-        ),
-        title: Text(
-          widget.category,
-          style: const TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
-        ),
-        centerTitle: true,
-      ),
+    return AppShell(
+      title: widget.category,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),

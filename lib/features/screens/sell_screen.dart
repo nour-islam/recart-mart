@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell.dart';
+
 import '../../core/currency.dart';
 import 'package:flutter/services.dart';
 
@@ -136,21 +138,9 @@ class _SellScreenState extends State<SellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FC),
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: deepNavy),
-        ),
-        title: const Text(
-          'Seller Dashboard',
-          style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
-        ),
-        centerTitle: true,
-      ),
+    return AppShell(
+      title: 'Seller Dashboard',
+      currentIndex: 2,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),

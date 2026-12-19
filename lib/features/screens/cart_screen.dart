@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell.dart';
+
 import '../../core/currency.dart';
 
 import '../../services/cart_service.dart';
@@ -16,21 +18,8 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FC),
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: deepNavy),
-        ),
-        title: const Text(
-          'My Cart',
-          style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
-        ),
-        centerTitle: true,
-      ),
+    return AppShell(
+      title: 'My Cart',
       body: ValueListenableBuilder<Map<String, int>>(
         valueListenable: CartService.items,
         builder: (context, items, _) {
@@ -248,7 +237,9 @@ class _CartItemCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 12, color: Colors.black54),
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       formatPrice(item.total),
@@ -258,8 +249,7 @@ class _CartItemCard extends StatelessWidget {
                         color: deepNavy,
                       ),
                     ),
-                    if (item.quantity > 1) ...[
-                      const SizedBox(width: 6),
+                    if (item.quantity > 1)
                       Text(
                         '(${formatPrice(product.price)} each)',
                         style: const TextStyle(
@@ -267,7 +257,6 @@ class _CartItemCard extends StatelessWidget {
                           color: Colors.black54,
                         ),
                       ),
-                    ],
                   ],
                 ),
               ],

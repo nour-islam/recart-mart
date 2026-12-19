@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_shell.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/currency.dart';
@@ -105,35 +107,28 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FC),
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: deepNavy),
+    return AppShell(
+      title: 'Product Details',
+      showSearchAndNotifications: false,
+      actions: [
+        ValueListenableBuilder<Set<String>>(
+          valueListenable: FavoritesService.favoriteIds,
+          builder: (context, favoriteIds, _) {
+            final isFavorite = favoriteIds.contains(product.id);
+            return IconButton(
+              onPressed: () => FavoritesService.toggle(product.id),
+              icon: Icon(
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: isFavorite ? Colors.red : deepNavy,
+              ),
+            );
+          },
         ),
-        actions: [
-          ValueListenableBuilder<Set<String>>(
-            valueListenable: FavoritesService.favoriteIds,
-            builder: (context, favoriteIds, _) {
-              final isFavorite = favoriteIds.contains(product.id);
-              return IconButton(
-                onPressed: () => FavoritesService.toggle(product.id),
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? Colors.red : deepNavy,
-                ),
-              );
-            },
-          ),
-          IconButton(
-            onPressed: () => _showShareDialog(),
-            icon: const Icon(Icons.share_outlined, color: deepNavy),
-          ),
-        ],
-      ),
+        IconButton(
+          onPressed: () => _showShareDialog(),
+          icon: const Icon(Icons.share_outlined, color: deepNavy),
+        ),
+      ],
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
@@ -476,7 +471,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
+      bottomActionBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(16),
           color: Colors.white,

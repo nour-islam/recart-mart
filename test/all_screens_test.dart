@@ -102,6 +102,14 @@ void main() {
   ) async {
     await CartService.add(sampleProducts.first.id);
     await pumpPhone(tester, const CheckoutScreen());
+    // The fixed header + bottom bar make the page scroll a little more,
+    // so scroll the payment options into view before asserting.
+    await tester.scrollUntilVisible(
+      find.text('Card (Paymob)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
     expect(find.text('Card (Paymob)'), findsOneWidget);
     expect(find.textContaining('Test Mode'), findsWidgets);
   });
