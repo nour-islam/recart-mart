@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'products_screen.dart';
+import 'search_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   final String initialCondition;
 
-  const CategoriesScreen({
-    super.key,
-    this.initialCondition = 'All',
-  });
+  const CategoriesScreen({super.key, this.initialCondition = 'All'});
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -51,11 +49,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     _Category('Electronics', Icons.laptop_mac, deepNavy),
     _Category('Fashion', Icons.checkroom, energyOrange),
     _Category('Home &\nFurniture', Icons.chair_outlined, energyOrange),
-    _Category(
-      'Appliances',
-      Icons.local_laundry_service_outlined,
-      deepNavy,
-    ),
+    _Category('Appliances', Icons.local_laundry_service_outlined, deepNavy),
     _Category('Mobiles', Icons.smartphone, ecoGreen),
     _Category('Accessories', Icons.headphones, deepNavy),
     _Category('Sports', Icons.sports_basketball, energyOrange),
@@ -81,17 +75,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ),
         title: const Text(
           'Categories',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: deepNavy,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
         ),
         centerTitle: true,
         actions: [
           IconButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Search coming soon')),
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SearchScreen()),
               );
             },
             icon: const Icon(Icons.search, color: deepNavy),
@@ -122,17 +114,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: conditions.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  mainAxisExtent: 104,
+                  mainAxisExtent: 132,
                 ),
                 itemBuilder: (context, index) {
                   final condition = conditions[index];
-                  final isSelected =
-                      selectedCondition == condition.name;
+                  final isSelected = selectedCondition == condition.name;
 
                   return InkWell(
                     onTap: () {
@@ -144,14 +134,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? condition.color.withValues(alpha: 0.16)
-                            : Colors.white,
+                        color:
+                            isSelected
+                                ? condition.color.withValues(alpha: 0.16)
+                                : Colors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: isSelected
-                              ? condition.color
-                              : Colors.grey.shade200,
+                          color:
+                              isSelected
+                                  ? condition.color
+                                  : Colors.grey.shade200,
                           width: isSelected ? 2 : 1,
                         ),
                       ),
@@ -213,29 +205,28 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: categories.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  mainAxisExtent: 132,
+                  mainAxisExtent: 144,
                 ),
                 itemBuilder: (context, index) {
                   final category = categories[index];
-                  final categoryName =
-                      category.name.replaceAll('\n', ' ');
+                  final categoryName = category.name.replaceAll('\n', ' ');
 
                   return InkWell(
                     onTap: () {
-                       Navigator.push(
-                          context,
-                         MaterialPageRoute(
-                          builder: (_) => ProductsScreen(
-                           condition: selectedCondition,
-                           category: categoryName,
-                   ),
-                     ),
-                        );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (_) => ProductsScreen(
+                                condition: selectedCondition,
+                                category: categoryName,
+                              ),
+                        ),
+                      );
                     },
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
@@ -278,51 +269,54 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFE7F8EE),
-                      Color(0xFFFFF1E2),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.eco,
-                      size: 42,
-                      color: ecoGreen,
-                    ),
-                    SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Go Green',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                              color: deepNavy,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Buy used. Reduce waste.',
-                            style: TextStyle(color: Colors.black54),
-                          ),
-                        ],
+              InkWell(
+                onTap: () {
+                  setState(() => selectedCondition = 'Recycled');
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Showing recycled products. '
+                        'Pick a category to explore them.',
                       ),
                     ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18,
-                      color: deepNavy,
+                  );
+                },
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFE7F8EE), Color(0xFFFFF1E2)],
                     ),
-                  ],
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.eco, size: 42, color: ecoGreen),
+                      SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Go Green',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.bold,
+                                color: deepNavy,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Buy used. Reduce waste.',
+                              style: TextStyle(color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 18, color: deepNavy),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -337,10 +331,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               const SizedBox(height: 12),
               const Row(
                 children: [
-                  _BrandCard('Apple'),
-                  _BrandCard('SAMSUNG'),
-                  _BrandCard('DELL'),
-                  _BrandCard('hp'),
+                  _BrandCard('Samsung'),
+                  _BrandCard('iPhone'),
+                  _BrandCard('Sony'),
+                  _BrandCard('Nike'),
                 ],
               ),
             ],
@@ -381,20 +375,29 @@ class _BrandCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        height: 58,
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
-        child: Center(
-          child: Text(
-            name,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0B1F44),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => SearchScreen(initialQuery: name)),
+          );
+        },
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 58,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Center(
+            child: Text(
+              name,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1F44),
+              ),
             ),
           ),
         ),

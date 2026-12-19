@@ -1,0 +1,103 @@
+class OrderItem {
+  final String productId;
+  final String name;
+  final int price;
+  final int quantity;
+
+  const OrderItem({
+    required this.productId,
+    required this.name,
+    required this.price,
+    required this.quantity,
+  });
+
+  int get total => price * quantity;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'productId': productId,
+      'name': name,
+      'price': price,
+      'quantity': quantity,
+    };
+  }
+
+  factory OrderItem.fromJson(Map<String, dynamic> json) {
+    return OrderItem(
+      productId: json['productId'] as String? ?? '',
+      name: json['name'] as String? ?? 'Product',
+      price: (json['price'] as num?)?.toInt() ?? 0,
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+    );
+  }
+}
+
+class Order {
+  final String id;
+  final DateTime date;
+  final List<OrderItem> items;
+  final int subtotal;
+  final int deliveryFee;
+  final int total;
+  final String paymentMethod;
+  final String customerName;
+  final String phone;
+  final String address;
+  final String city;
+  final String status;
+
+  const Order({
+    required this.id,
+    required this.date,
+    required this.items,
+    required this.subtotal,
+    required this.deliveryFee,
+    required this.total,
+    required this.paymentMethod,
+    required this.customerName,
+    required this.phone,
+    required this.address,
+    required this.city,
+    this.status = 'Processing',
+  });
+
+  int get totalItems => items.fold(0, (sum, item) => sum + item.quantity);
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'date': date.toIso8601String(),
+      'items': items.map((item) => item.toJson()).toList(),
+      'subtotal': subtotal,
+      'deliveryFee': deliveryFee,
+      'total': total,
+      'paymentMethod': paymentMethod,
+      'customerName': customerName,
+      'phone': phone,
+      'address': address,
+      'city': city,
+      'status': status,
+    };
+  }
+
+  factory Order.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'] as List<dynamic>? ?? <dynamic>[];
+    return Order(
+      id: json['id'] as String? ?? '',
+      date: DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
+      items:
+          rawItems
+              .map((item) => OrderItem.fromJson(item as Map<String, dynamic>))
+              .toList(),
+      subtotal: (json['subtotal'] as num?)?.toInt() ?? 0,
+      deliveryFee: (json['deliveryFee'] as num?)?.toInt() ?? 0,
+      total: (json['total'] as num?)?.toInt() ?? 0,
+      paymentMethod: json['paymentMethod'] as String? ?? 'Cash on Delivery',
+      customerName: json['customerName'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      address: json['address'] as String? ?? '',
+      city: json['city'] as String? ?? '',
+      status: json['status'] as String? ?? 'Processing',
+    );
+  }
+}

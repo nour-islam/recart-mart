@@ -29,10 +29,47 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+  void _showForgotPasswordDialog() {
+    final email = emailController.text.trim();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Reset your password'),
+          content: Text(
+            email.isEmpty || !email.contains('@')
+                ? 'Enter your email address in the login form first, '
+                    'then tap Forgot Password again and we will send '
+                    'you a reset link.'
+                : 'We will send a password reset link to $email. '
+                    'Check your inbox and follow the instructions.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            if (email.isNotEmpty && email.contains('@'))
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _showMessage('Password reset link sent to $email');
+                },
+                child: const Text(
+                  'Send Reset Link',
+                  style: TextStyle(color: energyOrange),
+                ),
+              ),
+          ],
+        );
+      },
     );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _login() async {
@@ -51,10 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => isLoading = true);
 
-    final success = await AuthService.login(
-      email: email,
-      password: password,
-    );
+    final success = await AuthService.login(email: email, password: password);
 
     if (!mounted) return;
 
@@ -63,9 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const HomeScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
     } else {
       _showMessage('Login failed. Please try again');
@@ -208,8 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: () =>
-                                  _showMessage('Forgot password coming soon'),
+                              onPressed: _showForgotPasswordDialog,
                               child: const Text(
                                 'Forgot Password?',
                                 style: TextStyle(color: energyOrange),
@@ -229,22 +260,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
-                              child: isLoading
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2,
+                              child:
+                                  isLoading
+                                      ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                      : const Text(
+                                        'Login',
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
-                                    )
-                                  : const Text(
-                                      'Login',
-                                      style: TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -257,8 +289,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) =>
-                                          const RegisterScreen(),
+                                      builder: (_) => const RegisterScreen(),
                                     ),
                                   );
                                 },
@@ -313,10 +344,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: energyOrange,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: energyOrange, width: 1.5),
       ),
     );
   }

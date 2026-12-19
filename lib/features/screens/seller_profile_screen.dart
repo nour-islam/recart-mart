@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../data/products_data.dart';
+import '../../core/currency.dart';
+
+import '../../services/listings_service.dart';
 import 'product_details_screen.dart';
 
 class SellerProfileScreen extends StatefulWidget {
   final String sellerName;
 
-  const SellerProfileScreen({
-    super.key,
-    required this.sellerName,
-  });
+  const SellerProfileScreen({super.key, required this.sellerName});
 
   @override
-  State<SellerProfileScreen> createState() =>
-      _SellerProfileScreenState();
+  State<SellerProfileScreen> createState() => _SellerProfileScreenState();
 }
 
 class _SellerProfileScreenState extends State<SellerProfileScreen> {
@@ -25,13 +23,15 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sellerProducts = sampleProducts
-        .where((product) => product.sellerName == widget.sellerName)
-        .toList();
+    final sellerProducts =
+        ListingsService.allProducts
+            .where((product) => product.sellerName == widget.sellerName)
+            .toList();
 
-    final seller = sellerProducts.isNotEmpty
-        ? sellerProducts.first
-        : sampleProducts.first;
+    final seller =
+        sellerProducts.isNotEmpty
+            ? sellerProducts.first
+            : ListingsService.allProducts.first;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
@@ -44,10 +44,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
         ),
         title: const Text(
           'Seller Profile',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
@@ -89,7 +86,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '★ ${seller.sellerRating} rating • ${seller.sellerSales} sales',
+                      '★ ${seller.sellerRating.toStringAsFixed(1)} rating • ${seller.sellerSales} sales',
                       style: const TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 18),
@@ -105,7 +102,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                           label: 'Sales',
                         ),
                         _SellerStat(
-                          value: '${seller.sellerRating}',
+                          value: seller.sellerRating.toStringAsFixed(1),
                           label: 'Rating',
                         ),
                       ],
@@ -128,9 +125,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         ),
                         child: Text(
                           isFollowing ? 'Following' : 'Follow Seller',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -154,12 +149,11 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: sellerProducts.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    mainAxisExtent: 238,
+                    mainAxisExtent: 262,
                   ),
                   itemBuilder: (context, index) {
                     final product = sellerProducts[index];
@@ -169,8 +163,8 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                ProductDetailsScreen(product: product),
+                            builder:
+                                (_) => ProductDetailsScreen(product: product),
                           ),
                         );
                       },
@@ -180,9 +174,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: Colors.grey.shade200,
-                          ),
+                          border: Border.all(color: Colors.grey.shade200),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +213,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                             ),
                             const Spacer(),
                             Text(
-                              '\$${product.price}',
+                              formatPrice(product.price),
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -246,10 +238,7 @@ class _SellerStat extends StatelessWidget {
   final String value;
   final String label;
 
-  const _SellerStat({
-    required this.value,
-    required this.label,
-  });
+  const _SellerStat({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -264,10 +253,7 @@ class _SellerStat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white70),
-        ),
+        Text(label, style: const TextStyle(color: Colors.white70)),
       ],
     );
   }

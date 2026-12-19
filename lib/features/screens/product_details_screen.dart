@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../data/products_data.dart';
+import '../../core/currency.dart';
+
 import '../../models/product.dart';
+import '../../services/cart_service.dart';
+import '../../services/favorites_service.dart';
+import '../../services/listings_service.dart';
+import 'checkout_screen.dart';
 import 'seller_profile_screen.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
 
-  const ProductDetailsScreen({
-    super.key,
-    required this.product,
-  });
+  const ProductDetailsScreen({super.key, required this.product});
 
   @override
-  State<ProductDetailsScreen> createState() =>
-      _ProductDetailsScreenState();
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
@@ -23,29 +24,52 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   static const Color ecoGreen = Color(0xFF22C55E);
 
   int quantity = 1;
-  bool isFavorite = false;
 
   Product get product => widget.product;
 
   List<Product> get similarProducts {
-    final similar = sampleProducts.where((item) {
-      return item.id != product.id &&
-          (item.category == product.category ||
-              item.condition == product.condition);
-    }).toList();
+    final similar =
+        ListingsService.allProducts.where((item) {
+          return item.id != product.id &&
+              (item.category == product.category ||
+                  item.condition == product.condition);
+        }).toList();
 
     if (similar.isNotEmpty) return similar.take(4).toList();
 
-    return sampleProducts
+    return ListingsService.allProducts
         .where((item) => item.id != product.id)
         .take(4)
         .toList();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+  void _showShareDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Share this product'),
+          content: SelectableText(
+            'Check out ${product.name} on Recart Mart!\n'
+            '${product.condition} • ${product.category} • '
+            '${formatPrice(product.price)}\n'
+            'Buy • Sell • Recycle — more than a store, a smarter choice.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
     );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -60,17 +84,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           icon: const Icon(Icons.arrow_back, color: deepNavy),
         ),
         actions: [
-          IconButton(
-            onPressed: () {
-              setState(() => isFavorite = !isFavorite);
+          ValueListenableBuilder<Set<String>>(
+            valueListenable: FavoritesService.favoriteIds,
+            builder: (context, favoriteIds, _) {
+              final isFavorite = favoriteIds.contains(product.id);
+              return IconButton(
+                onPressed: () => FavoritesService.toggle(product.id),
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : deepNavy,
+                ),
+              );
             },
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? Colors.red : deepNavy,
-            ),
           ),
           IconButton(
-            onPressed: () => _showMessage('Share coming soon'),
+            onPressed: () => _showShareDialog(),
             icon: const Icon(Icons.share_outlined, color: deepNavy),
           ),
         ],
@@ -87,11 +115,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   color: product.color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(
-                  product.icon,
-                  size: 150,
-                  color: product.color,
-                ),
+                child: Icon(product.icon, size: 150, color: product.color),
               ),
               const SizedBox(height: 16),
               Row(
@@ -144,32 +168,36 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   const Icon(Icons.star, color: energyOrange, size: 20),
                   const SizedBox(width: 4),
                   Text(
-                    '${product.rating} (${product.reviews} reviews)',
+                    '${product.rating.toStringAsFixed(1)} (${product.reviews} reviews)',
                     style: const TextStyle(color: Colors.black54),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Text(
-                    '\$${product.price}',
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: deepNavy,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  children: [
+                    Text(
+                      formatPrice(product.price),
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: deepNavy,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    '\$${product.oldPrice}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey,
-                      decoration: TextDecoration.lineThrough,
+                    const SizedBox(width: 10),
+                    Text(
+                      formatPrice(product.oldPrice),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        color: Colors.grey,
+                        decoration: TextDecoration.lineThrough,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
               const Text(
@@ -225,9 +253,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   ),
                   const Spacer(),
                   IconButton(
-                    onPressed: quantity > 1
-                        ? () => setState(() => quantity--)
-                        : null,
+                    onPressed:
+                        quantity > 1 ? () => setState(() => quantity--) : null,
                     icon: const Icon(Icons.remove_circle_outline),
                   ),
                   Text(
@@ -249,9 +276,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => SellerProfileScreen(
-                        sellerName: product.sellerName,
-                      ),
+                      builder:
+                          (_) => SellerProfileScreen(
+                            sellerName: product.sellerName,
+                          ),
                     ),
                   );
                 },
@@ -292,10 +320,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '★ ${product.sellerRating} • ${product.sellerSales} sales',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                              ),
+                              '★ ${product.sellerRating.toStringAsFixed(1)} • ${product.sellerSales} sales',
+                              style: const TextStyle(color: Colors.black54),
                             ),
                           ],
                         ),
@@ -332,8 +358,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                ProductDetailsScreen(product: item),
+                            builder: (_) => ProductDetailsScreen(product: item),
                           ),
                         );
                       },
@@ -345,9 +370,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: Colors.grey.shade200,
-                          ),
+                          border: Border.all(color: Colors.grey.shade200),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,7 +409,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             ),
                             const Spacer(),
                             Text(
-                              '\$${item.price}',
+                              formatPrice(item.price),
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
@@ -414,9 +437,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 child: SizedBox(
                   height: 52,
                   child: ElevatedButton.icon(
-                    onPressed: () => _showMessage(
-                      '${product.name} x$quantity added to cart',
-                    ),
+                    onPressed: () {
+                      CartService.add(product.id, quantity: quantity);
+                      _showMessage('${product.name} x$quantity added to cart');
+                    },
                     icon: const Icon(Icons.shopping_cart),
                     label: const Text('Add to Cart'),
                     style: ElevatedButton.styleFrom(
@@ -434,8 +458,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 child: SizedBox(
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () =>
-                        _showMessage('Checkout coming soon'),
+                    onPressed: () {
+                      CartService.add(product.id, quantity: quantity);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CheckoutScreen(),
+                        ),
+                      );
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: energyOrange,
                       foregroundColor: Colors.white,

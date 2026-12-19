@@ -31,10 +31,7 @@ class _SplashScreenState extends State<SplashScreen>
       begin: const Offset(-3.5, 0),
       end: Offset.zero,
     ).animate(
-      CurvedAnimation(
-        parent: _cartController,
-        curve: Curves.easeOutBack,
-      ),
+      CurvedAnimation(parent: _cartController, curve: Curves.easeOutBack),
     );
 
     _cartController.forward();
@@ -44,9 +41,7 @@ class _SplashScreenState extends State<SplashScreen>
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const LoginScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     });
   }
@@ -242,11 +237,7 @@ class _SplashFeature extends StatelessWidget {
             color: color.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 28,
-          ),
+          child: Icon(icon, color: color, size: 28),
         ),
         const SizedBox(height: 10),
         SizedBox(

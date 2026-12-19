@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../data/products_data.dart';
+import '../../core/currency.dart';
+
 import '../../models/product.dart';
+import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
+import '../../services/listings_service.dart';
 import 'product_details_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -41,10 +44,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   List<Product> get filteredProducts {
-    return sampleProducts.where((product) {
+    return ListingsService.allProducts.where((product) {
       final matchesCategory = product.category == widget.category;
-      final matchesCondition = selectedCondition == 'All' ||
-          product.condition == selectedCondition;
+      final matchesCondition =
+          selectedCondition == 'All' || product.condition == selectedCondition;
 
       return matchesCategory && matchesCondition;
     }).toList();
@@ -65,10 +68,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ),
         title: Text(
           widget.category,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: deepNavy,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
         ),
         centerTitle: true,
       ),
@@ -99,8 +99,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   itemCount: conditions.length,
                   itemBuilder: (context, index) {
                     final condition = conditions[index];
-                    final isSelected =
-                        selectedCondition == condition;
+                    final isSelected = selectedCondition == condition;
 
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -109,14 +108,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         selected: isSelected,
                         selectedColor: energyOrange,
                         labelStyle: TextStyle(
-                          color:
-                              isSelected ? Colors.white : deepNavy,
+                          color: isSelected ? Colors.white : deepNavy,
                           fontWeight: FontWeight.bold,
                         ),
                         onSelected: (_) {
-                          setState(
-                            () => selectedCondition = condition,
-                          );
+                          setState(() => selectedCondition = condition);
                         },
                       ),
                     );
@@ -124,52 +120,51 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ),
               ),
               Expanded(
-                child: products.isEmpty
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.search_off,
-                                size: 72,
-                                color: ecoGreen,
-                              ),
-                              SizedBox(height: 16),
-                              Text(
-                                'No products found',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: deepNavy,
+                child:
+                    products.isEmpty
+                        ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.search_off,
+                                  size: 72,
+                                  color: ecoGreen,
                                 ),
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Try another condition or category.',
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                                SizedBox(height: 16),
+                                Text(
+                                  'No products found',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: deepNavy,
+                                  ),
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Try another condition or category.',
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
                           ),
+                        )
+                        : GridView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: products.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                mainAxisExtent: 308,
+                              ),
+                          itemBuilder: (context, index) {
+                            return _ProductCard(product: products[index]);
+                          },
                         ),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: products.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          mainAxisExtent: 262,
-                        ),
-                        itemBuilder: (context, index) {
-                          return _ProductCard(
-                            product: products[index],
-                          );
-                        },
-                      ),
               ),
             ],
           ),
@@ -208,21 +203,25 @@ class _ProductCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: product.color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    product.condition,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: product.color,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: product.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      product.condition,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: product.color,
+                      ),
                     ),
                   ),
                 ),
@@ -230,22 +229,17 @@ class _ProductCard extends StatelessWidget {
                 ValueListenableBuilder<Set<String>>(
                   valueListenable: FavoritesService.favoriteIds,
                   builder: (context, favoriteIds, _) {
-                    final isFavorite =
-                        favoriteIds.contains(product.id);
+                    final isFavorite = favoriteIds.contains(product.id);
 
                     return IconButton(
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      onPressed: () =>
-                          FavoritesService.toggle(product.id),
+                      onPressed: () => FavoritesService.toggle(product.id),
                       icon: Icon(
-                        isFavorite
-                            ? Icons.favorite
-                            : Icons.favorite_border,
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
                         size: 22,
-                        color: isFavorite
-                            ? Colors.red
-                            : const Color(0xFF0B1F44),
+                        color:
+                            isFavorite ? Colors.red : const Color(0xFF0B1F44),
                       ),
                     );
                   },
@@ -260,11 +254,7 @@ class _ProductCard extends StatelessWidget {
                 color: product.color.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                product.icon,
-                size: 42,
-                color: product.color,
-              ),
+              child: Icon(product.icon, size: 42, color: product.color),
             ),
             const SizedBox(height: 8),
             Text(
@@ -280,23 +270,39 @@ class _ProductCard extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(
-                  Icons.star,
-                  size: 16,
-                  color: Color(0xFFF57C00),
-                ),
+                const Icon(Icons.star, size: 16, color: Color(0xFFF57C00)),
                 const SizedBox(width: 4),
-                Text('${product.rating}'),
+                Text(product.rating.toStringAsFixed(1)),
               ],
             ),
             const Spacer(),
-            Text(
-              '\$${product.price}',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0B1F44),
-              ),
+            Row(
+              children: [
+                Text(
+                  formatPrice(product.price),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0B1F44),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () {
+                    CartService.add(product.id);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('${product.name} added to cart')),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.add_shopping_cart,
+                    size: 22,
+                    color: Color(0xFFF57C00),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

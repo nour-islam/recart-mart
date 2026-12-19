@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../data/products_data.dart';
+import '../../core/currency.dart';
+
 import '../../models/product.dart';
+import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
+import '../../services/listings_service.dart';
 import 'product_details_screen.dart';
 
 class WishlistScreen extends StatelessWidget {
@@ -24,30 +27,24 @@ class WishlistScreen extends StatelessWidget {
         ),
         title: const Text(
           'My Wishlist',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: deepNavy,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
         ),
         centerTitle: true,
       ),
       body: ValueListenableBuilder<Set<String>>(
         valueListenable: FavoritesService.favoriteIds,
         builder: (context, favoriteIds, _) {
-          final favoriteProducts = sampleProducts
-              .where((product) => favoriteIds.contains(product.id))
-              .toList();
+          final favoriteProducts =
+              ListingsService.allProducts
+                  .where((product) => favoriteIds.contains(product.id))
+                  .toList();
 
           if (favoriteProducts.isEmpty) {
             return const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.favorite_border,
-                    size: 80,
-                    color: energyOrange,
-                  ),
+                  Icon(Icons.favorite_border, size: 80, color: energyOrange),
                   SizedBox(height: 16),
                   Text(
                     'Your wishlist is empty',
@@ -70,12 +67,11 @@ class WishlistScreen extends StatelessWidget {
               child: GridView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: favoriteProducts.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  mainAxisExtent: 262,
+                  mainAxisExtent: 308,
                 ),
                 itemBuilder: (context, index) {
                   final product = favoriteProducts[index];
@@ -119,21 +115,25 @@ class _WishlistCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: product.color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    product.condition,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: product.color,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: product.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      product.condition,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: product.color,
+                      ),
                     ),
                   ),
                 ),
@@ -141,13 +141,8 @@ class _WishlistCard extends StatelessWidget {
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
-                  onPressed: () =>
-                      FavoritesService.toggle(product.id),
-                  icon: const Icon(
-                    Icons.favorite,
-                    size: 22,
-                    color: Colors.red,
-                  ),
+                  onPressed: () => FavoritesService.toggle(product.id),
+                  icon: const Icon(Icons.favorite, size: 22, color: Colors.red),
                 ),
               ],
             ),
@@ -159,11 +154,7 @@ class _WishlistCard extends StatelessWidget {
                 color: product.color.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                product.icon,
-                size: 42,
-                color: product.color,
-              ),
+              child: Icon(product.icon, size: 42, color: product.color),
             ),
             const SizedBox(height: 8),
             Text(
@@ -182,13 +173,33 @@ class _WishlistCard extends StatelessWidget {
               style: const TextStyle(color: Colors.black54),
             ),
             const Spacer(),
-            Text(
-              '\$${product.price}',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0B1F44),
-              ),
+            Row(
+              children: [
+                Text(
+                  formatPrice(product.price),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0B1F44),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () {
+                    CartService.add(product.id);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('${product.name} added to cart')),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.add_shopping_cart,
+                    size: 22,
+                    color: Color(0xFFF57C00),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
