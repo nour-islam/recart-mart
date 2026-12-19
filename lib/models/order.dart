@@ -37,6 +37,12 @@ class Order {
   final DateTime date;
   final List<OrderItem> items;
   final int subtotal;
+
+  /// Promo-code discount subtracted from the subtotal (0 = none).
+  final int discount;
+
+  /// Promo code used, e.g. RECART10 / GREEN15 (null = none).
+  final String? couponCode;
   final int deliveryFee;
   final int total;
   final String paymentMethod;
@@ -53,6 +59,8 @@ class Order {
     required this.date,
     required this.items,
     required this.subtotal,
+    this.discount = 0,
+    this.couponCode,
     required this.deliveryFee,
     required this.total,
     required this.paymentMethod,
@@ -75,6 +83,8 @@ class Order {
       date: date,
       items: items,
       subtotal: subtotal,
+      discount: discount,
+      couponCode: couponCode,
       deliveryFee: deliveryFee,
       total: total,
       paymentMethod: paymentMethod,
@@ -96,6 +106,8 @@ class Order {
       'date': date.toIso8601String(),
       'items': items.map((item) => item.toJson()).toList(),
       'subtotal': subtotal,
+      'discount': discount,
+      'couponCode': couponCode,
       'deliveryFee': deliveryFee,
       'total': total,
       'paymentMethod': paymentMethod,
@@ -119,6 +131,9 @@ class Order {
               .map((item) => OrderItem.fromJson(item as Map<String, dynamic>))
               .toList(),
       subtotal: (json['subtotal'] as num?)?.toInt() ?? 0,
+      // Orders saved before promo codes existed have no discount.
+      discount: (json['discount'] as num?)?.toInt() ?? 0,
+      couponCode: json['couponCode'] as String?,
       deliveryFee: (json['deliveryFee'] as num?)?.toInt() ?? 0,
       total: (json['total'] as num?)?.toInt() ?? 0,
       paymentMethod: json['paymentMethod'] as String? ?? 'Cash on Delivery',

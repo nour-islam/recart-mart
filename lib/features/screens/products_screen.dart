@@ -40,6 +40,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   late String selectedCondition;
   String _sort = 'Featured';
+  String _priceRange = 'All Prices';
+
+  static const List<String> priceRanges = [
+    'All Prices',
+    'Under 1,000',
+    '1,000–5,000',
+    '5,000–20,000',
+    'Over 20,000',
+  ];
+
+  bool _matchesPrice(int price) {
+    switch (_priceRange) {
+      case 'Under 1,000':
+        return price < 1000;
+      case '1,000–5,000':
+        return price >= 1000 && price <= 5000;
+      case '5,000–20,000':
+        return price > 5000 && price <= 20000;
+      case 'Over 20,000':
+        return price > 20000;
+      default:
+        return true;
+    }
+  }
 
   @override
   void initState() {
@@ -56,7 +80,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
               selectedCondition == 'All' ||
               product.condition == selectedCondition;
 
-          return matchesCategory && matchesCondition;
+          return matchesCategory &&
+              matchesCondition &&
+              _matchesPrice(product.price);
         }).toList();
     switch (_sort) {
       case 'Price: Low to High':
@@ -137,6 +163,36 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   },
                 ),
               ),
+              SizedBox(
+                height: 52,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: priceRanges.length,
+                  itemBuilder: (context, index) {
+                    final range = priceRanges[index];
+                    final isSelected = _priceRange == range;
+
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(
+                          range == 'All Prices' ? range : 'EGP $range',
+                        ),
+                        selected: isSelected,
+                        selectedColor: ecoGreen,
+                        labelStyle: TextStyle(
+                          color: isSelected ? Colors.white : deepNavy,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        onSelected: (_) {
+                          setState(() => _priceRange = range);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                 child: Row(
@@ -204,20 +260,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 ),
                                 SizedBox(height: 8),
                                 const Text(
-                                  'Try another condition or category.',
+                                  'Try another condition or price range.',
                                   textAlign: TextAlign.center,
                                 ),
                                 const SizedBox(height: 16),
                                 ElevatedButton(
                                   onPressed:
-                                      () => setState(
-                                        () => selectedCondition = 'All',
-                                      ),
+                                      () => setState(() {
+                                        selectedCondition = 'All';
+                                        _priceRange = 'All Prices';
+                                      }),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: energyOrange,
                                     foregroundColor: Colors.white,
                                   ),
-                                  child: const Text('Show All Conditions'),
+                                  child: const Text('Reset Filters'),
                                 ),
                               ],
                             ),

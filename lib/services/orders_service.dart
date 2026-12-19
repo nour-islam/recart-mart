@@ -43,6 +43,8 @@ class OrdersService {
     String paymentStatus = 'Unpaid',
     String? paymentReference,
     String? status,
+    int discount = 0,
+    String? couponCode,
   }) async {
     final cartItems = CartService.cartItems;
 
@@ -61,8 +63,14 @@ class OrdersService {
               )
               .toList(),
       subtotal: CartService.subtotal,
+      discount: discount,
+      couponCode: couponCode,
       deliveryFee: CartService.deliveryFee,
-      total: CartService.total,
+      // Discounted total: subtotal - discount + delivery (never < 0).
+      total: (CartService.subtotal - discount + CartService.deliveryFee).clamp(
+        0,
+        1 << 62,
+      ),
       paymentMethod: paymentMethod,
       customerName: customerName,
       phone: phone,

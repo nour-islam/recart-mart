@@ -11,6 +11,7 @@ import '../../models/product.dart';
 import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
 import '../../services/listings_service.dart';
+import '../../services/recently_viewed_service.dart';
 import 'checkout_screen.dart';
 import 'seller_profile_screen.dart';
 
@@ -29,6 +30,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   static const Color ecoGreen = Color(0xFF22C55E);
 
   int quantity = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    // Remember this product for the Home "Recently Viewed" section.
+    RecentlyViewedService.record(widget.product.id);
+  }
 
   Product get product => widget.product;
 

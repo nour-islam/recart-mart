@@ -14,6 +14,7 @@ import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/listings_service.dart';
+import '../../services/recently_viewed_service.dart';
 import 'product_details_screen.dart';
 import 'sell_screen.dart';
 
@@ -317,6 +318,54 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       );
                     },
+                  );
+                },
+              ),
+              ValueListenableBuilder<List<String>>(
+                valueListenable: RecentlyViewedService.productIds,
+                builder: (context, ids, _) {
+                  final viewed = RecentlyViewedService.products;
+                  if (viewed.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Recently Viewed',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: deepNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 352,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: viewed.length,
+                          itemBuilder: (context, index) {
+                            final product = viewed[index];
+                            return SizedBox(
+                              width: 190,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: _ProductCard(
+                                  product: product,
+                                  onTap: () => _openProduct(product),
+                                  onAddToCart: () {
+                                    CartService.add(product.id);
+                                    _showMessage(
+                                      '${product.name} added to cart',
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),

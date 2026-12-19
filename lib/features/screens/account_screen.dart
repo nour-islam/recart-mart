@@ -13,8 +13,12 @@ import '../../services/firebase_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/orders_service.dart';
 import '../../widgets/role_selector.dart';
+import 'addresses_screen.dart';
 import 'cart_screen.dart';
 import 'auth_screens.dart';
+import 'help_screen.dart';
+import 'order_details_screen.dart';
+import 'settings_screen.dart';
 import 'sell_screen.dart';
 import 'wishlist_screen.dart';
 
@@ -338,6 +342,40 @@ class AccountScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 20),
+              _MenuTile(
+                icon: Icons.location_on_outlined,
+                title: 'My Addresses',
+                subtitle: 'Saved delivery addresses for faster checkout',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AddressesScreen()),
+                  );
+                },
+              ),
+              _MenuTile(
+                icon: Icons.help_outline,
+                title: 'Help & Support',
+                subtitle: 'FAQs, delivery, payment and about ReCart Mart',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const HelpScreen()),
+                  );
+                },
+              ),
+              _MenuTile(
+                icon: Icons.settings_outlined,
+                title: 'Settings',
+                subtitle: 'Notifications and recently viewed history',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
               _BackendStatusCard(),
               const SizedBox(height: 16),
               SizedBox(
@@ -494,104 +532,156 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.id,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: deepNavy,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: ecoGreen.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  order.status,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: ecoGreen,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '$_formattedDate • ${order.totalItems} item(s) • '
-            '${order.paymentMethod}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
-          ),
-          const Divider(height: 20),
-          for (final item in order.items) ...[
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order)),
+        );
+      },
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    '${item.name} x${item.quantity}',
-                    style: const TextStyle(color: deepNavy),
+                    order.id,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: deepNavy,
+                    ),
                   ),
                 ),
-                Text(
-                  formatPrice(item.total),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: deepNavy,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ecoGreen.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    order.status,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: ecoGreen,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-          ],
-          const Divider(height: 16),
-          Row(
-            children: [
-              const Text(
-                'Total',
-                style: TextStyle(fontWeight: FontWeight.bold, color: deepNavy),
+            Text(
+              '$_formattedDate • ${order.totalItems} item(s) • '
+              '${order.paymentMethod}',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const Divider(height: 20),
+            for (final item in order.items) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${item.name} x${item.quantity}',
+                      style: const TextStyle(color: deepNavy),
+                    ),
+                  ),
+                  Text(
+                    formatPrice(item.total),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: deepNavy,
+                    ),
+                  ),
+                ],
               ),
-              const Spacer(),
-              Text(
-                formatPrice(order.total),
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+              const SizedBox(height: 6),
+            ],
+            const Divider(height: 16),
+            if (order.discount > 0) ...[
+              Row(
+                children: [
+                  Text(
+                    order.couponCode == null
+                        ? 'Discount'
+                        : 'Discount (${order.couponCode})',
+                    style: const TextStyle(color: deepNavy),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '- ${formatPrice(order.discount)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: ecoGreen,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+            ],
+            Row(
+              children: [
+                const Text(
+                  'Total',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: deepNavy,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  formatPrice(order.total),
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: energyOrange,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Payment: ${order.paymentStatus}',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Deliver to: ${order.address}, ${order.city}',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 8),
+            const Row(
+              children: [
+                Icon(
+                  Icons.local_shipping_outlined,
+                  size: 16,
                   color: energyOrange,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Payment: ${order.paymentStatus}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Deliver to: ${order.address}, ${order.city}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
-          ),
-        ],
+                SizedBox(width: 6),
+                Text(
+                  'Tap to track your order',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: energyOrange,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
