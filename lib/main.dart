@@ -13,15 +13,24 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Firebase/Firestore is the primary backend, but the app must still
   // open in local demo mode before flutterfire configure has been run.
-  await FirebaseService.initialize();
-  await AuthService.load();
-  await FavoritesService.load();
-  await ListingsService.load();
-  await CartService.load();
-  await OrdersService.load();
-  // Online data replaces/merges with local data when available.
-  await ListingsService.loadRemote();
-  await OrdersService.loadRemote();
+  // Every load is isolated: corrupt local data or an offline backend
+  // must never stop the app from opening.
+  Future<void> safe(Future<void> Function() load) async {
+    try {
+      await load();
+    } catch (error) {
+      debugPrint('Startup load failed, continuing: $error');
+    }
+  }
+
+  await safe(FirebaseService.initialize);
+  await safe(AuthService.load);
+  await safe(ListingsService.load);
+  await safe(FavoritesService.load);
+  await safe(CartService.load);
+  await safe(OrdersService.load);
+  await safe(ListingsService.loadRemote);
+  await safe(OrdersService.loadRemote);
   runApp(const RecartMart());
 }
 

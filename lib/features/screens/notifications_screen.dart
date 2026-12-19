@@ -7,7 +7,7 @@ import '../../services/listings_service.dart';
 import '../../services/orders_service.dart';
 import 'account_screen.dart';
 import 'categories_screen.dart';
-import 'sell_screen.dart';
+import 'product_details_screen.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -78,7 +78,9 @@ class NotificationsScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const SellScreen(),
+                                builder:
+                                    (_) =>
+                                        ProductDetailsScreen(product: listing),
                               ),
                             );
                           },

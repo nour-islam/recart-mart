@@ -72,7 +72,8 @@ class _SearchScreenState extends State<SearchScreen> {
       return product.name.toLowerCase().contains(query) ||
           product.category.toLowerCase().contains(query) ||
           product.condition.toLowerCase().contains(query) ||
-          product.sellerName.toLowerCase().contains(query);
+          product.sellerName.toLowerCase().contains(query) ||
+          product.description.toLowerCase().contains(query);
     }).toList();
   }
 
@@ -103,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: TextField(
                   controller: _searchController,
-                  autofocus: true,
+                  autofocus: widget.initialQuery.isEmpty,
                   textInputAction: TextInputAction.search,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(

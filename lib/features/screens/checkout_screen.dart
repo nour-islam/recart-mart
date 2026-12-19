@@ -8,6 +8,7 @@ import '../../services/cart_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/orders_service.dart';
 import '../../services/payment_service.dart';
+import 'account_screen.dart';
 import 'payment_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -35,6 +36,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.initState();
     if (AuthService.displayName != 'Guest') {
       _nameController.text = AuthService.displayName;
+    }
+    final lastOrder =
+        OrdersService.orders.value.isEmpty
+            ? null
+            : OrdersService.orders.value.first;
+    if (lastOrder != null) {
+      _nameController.text = lastOrder.customerName;
+      _phoneController.text = lastOrder.phone;
+      _addressController.text = lastOrder.address;
+      _cityController.text = lastOrder.city;
     }
   }
 
@@ -84,28 +95,40 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     setState(() => _isPlacingOrder = true);
+    try {
+      final order = await OrdersService.placeOrder(
+        paymentMethod:
+            _paymentMethod == 'Card'
+                ? PaymentService.modeLabel
+                : _paymentMethod,
+        customerName: _nameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        address: _addressController.text.trim(),
+        city: _cityController.text.trim(),
+        paymentStatus:
+            _paymentMethod == 'Card' ? payment!.status : 'Pay on Delivery',
+        paymentReference: payment?.reference,
+        status: (payment?.pending ?? false) ? 'Payment Pending' : 'Processing',
+      );
+      await CartService.clear();
+      if (!mounted) return;
+      setState(() => _isPlacingOrder = false);
 
-    final order = await OrdersService.placeOrder(
-      paymentMethod:
-          _paymentMethod == 'Card' ? PaymentService.modeLabel : _paymentMethod,
-      customerName: _nameController.text.trim(),
-      phone: _phoneController.text.trim(),
-      address: _addressController.text.trim(),
-      city: _cityController.text.trim(),
-      paymentStatus:
-          _paymentMethod == 'Card' ? payment!.status : 'Pay on Delivery',
-      paymentReference: payment?.reference,
-      status: (payment?.pending ?? false) ? 'Payment Pending' : 'Processing',
-    );
-    await CartService.clear();
-
-    if (!mounted) return;
-    setState(() => _isPlacingOrder = false);
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => _OrderConfirmationScreen(order: order)),
-    );
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => _OrderConfirmationScreen(order: order),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isPlacingOrder = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not place the order. Please try again.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -271,8 +294,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           RegExp(r'\D'),
                           '',
                         );
-                        if (digits.length < 10) {
-                          return 'Please enter a valid phone number';
+                        final normalized =
+                            digits.startsWith('20') && digits.length == 12
+                                ? '0${digits.substring(2)}'
+                                : digits;
+                        if (!RegExp(r'^01[0125]\d{8}$').hasMatch(normalized)) {
+                          return 'Enter an Egyptian mobile number (01xxxxxxxxx)';
                         }
                         return null;
                       },
@@ -430,7 +457,7 @@ class _OrderConfirmationScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -521,6 +548,22 @@ class _OrderConfirmationScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AccountScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text('View My Orders'),
                     ),
                   ),
                 ],

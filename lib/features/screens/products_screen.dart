@@ -36,6 +36,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   ];
 
   late String selectedCondition;
+  String _sort = 'Featured';
 
   @override
   void initState() {
@@ -44,18 +45,42 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   List<Product> get filteredProducts {
-    return ListingsService.allProducts.where((product) {
-      final matchesCategory =
-          widget.category == 'All' || product.category == widget.category;
-      final matchesCondition =
-          selectedCondition == 'All' || product.condition == selectedCondition;
+    final products =
+        ListingsService.allProducts.where((product) {
+          final matchesCategory =
+              widget.category == 'All' || product.category == widget.category;
+          final matchesCondition =
+              selectedCondition == 'All' ||
+              product.condition == selectedCondition;
 
-      return matchesCategory && matchesCondition;
-    }).toList();
+          return matchesCategory && matchesCondition;
+        }).toList();
+    switch (_sort) {
+      case 'Price: Low to High':
+        products.sort((a, b) => a.price.compareTo(b.price));
+      case 'Price: High to Low':
+        products.sort((a, b) => b.price.compareTo(a.price));
+      case 'Top Rated':
+        products.sort((a, b) => b.rating.compareTo(a.rating));
+    }
+    return products;
   }
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild when listings / remote catalogue change under this page.
+    return ValueListenableBuilder<List<Product>>(
+      valueListenable: ListingsService.userProducts,
+      builder: (context, _, __) {
+        return ValueListenableBuilder<List<Product>>(
+          valueListenable: ListingsService.remoteProducts,
+          builder: (context, __, ___) => _buildPage(context),
+        );
+      },
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     final products = filteredProducts;
 
     return Scaffold(
@@ -120,6 +145,48 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ),
                     );
                   },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Row(
+                  children: [
+                    const Text(
+                      'Sort:',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: deepNavy,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DropdownButton<String>(
+                        value: _sort,
+                        isExpanded: true,
+                        underline: const SizedBox.shrink(),
+                        items:
+                            const [
+                                  'Featured',
+                                  'Price: Low to High',
+                                  'Price: High to Low',
+                                  'Top Rated',
+                                ]
+                                .map(
+                                  (value) => DropdownMenuItem(
+                                    value: value,
+                                    child: Text(value),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _sort = value);
+                          }
+                        },
+                      ),
+                    ),
+                    Text('${products.length} items'),
+                  ],
                 ),
               ),
               Expanded(

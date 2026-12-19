@@ -50,7 +50,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       _showMessage('Please enter a valid email address');
       return;
     }
@@ -198,6 +198,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(height: 24),
                         TextField(
                           controller: nameController,
+                          autofillHints: const [AutofillHints.name],
+                          textInputAction: TextInputAction.next,
                           decoration: _inputDecoration(
                             label: 'Full Name',
                             hint: 'Enter your name',
@@ -208,6 +210,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextField(
                           controller: emailController,
                           keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          textInputAction: TextInputAction.next,
                           decoration: _inputDecoration(
                             label: 'Email',
                             hint: 'Enter your email',
@@ -240,6 +244,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextField(
                           controller: confirmPasswordController,
                           obscureText: obscureConfirmPassword,
+                          autofillHints: const [AutofillHints.newPassword],
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _register(),
                           decoration: _inputDecoration(
                             label: 'Confirm Password',
                             hint: 'Repeat your password',

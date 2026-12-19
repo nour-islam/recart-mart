@@ -4,6 +4,7 @@ import '../../core/currency.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/listings_service.dart';
 import 'categories_screen.dart';
@@ -65,10 +66,9 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
             .where((product) => product.sellerName == widget.sellerName)
             .toList();
 
-    final seller =
-        sellerProducts.isNotEmpty
-            ? sellerProducts.first
-            : ListingsService.allProducts.first;
+    final seller = sellerProducts.isNotEmpty ? sellerProducts.first : null;
+    final sellerRating = seller?.sellerRating ?? 0;
+    final sellerSales = seller?.sellerSales ?? 0;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
@@ -123,7 +123,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '★ ${seller.sellerRating.toStringAsFixed(1)} rating • ${seller.sellerSales} sales',
+                      '★ ${sellerRating.toStringAsFixed(1)} rating • $sellerSales sales',
                       style: const TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 18),
@@ -134,36 +134,34 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                           value: '${sellerProducts.length}',
                           label: 'Listings',
                         ),
+                        _SellerStat(value: '$sellerSales', label: 'Sales'),
                         _SellerStat(
-                          value: '${seller.sellerSales}',
-                          label: 'Sales',
-                        ),
-                        _SellerStat(
-                          value: seller.sellerRating.toStringAsFixed(1),
+                          value: sellerRating.toStringAsFixed(1),
                           label: 'Rating',
                         ),
                       ],
                     ),
                     const SizedBox(height: 18),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: _toggleFollow,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              isFollowing ? ecoGreen : energyOrange,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                    if (widget.sellerName != AuthService.displayName)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: _toggleFollow,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                isFollowing ? ecoGreen : energyOrange,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: Text(
+                            isFollowing ? 'Following' : 'Follow Seller',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        child: Text(
-                          isFollowing ? 'Following' : 'Follow Seller',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

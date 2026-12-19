@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = emailController.text.trim();
     final password = passwordController.text;
 
-    if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       _showMessage('Please enter a valid email address');
       return;
     }
@@ -210,6 +210,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: emailController,
                             keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            textInputAction: TextInputAction.next,
                             decoration: _inputDecoration(
                               label: 'Email',
                               hint: 'Enter your email',
@@ -220,6 +222,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: passwordController,
                             obscureText: obscurePassword,
+                            autofillHints: const [AutofillHints.password],
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _login(),
                             decoration: _inputDecoration(
                               label: 'Password',
                               hint: 'Enter your password',

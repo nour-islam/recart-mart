@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
@@ -19,6 +21,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   late final AnimationController _cartController;
   late final Animation<Offset> _cartAnimation;
+  Timer? _timer;
 
   @override
   void initState() {
@@ -38,24 +41,28 @@ class _SplashScreenState extends State<SplashScreen>
 
     _cartController.forward();
 
-    Future.delayed(const Duration(seconds: 4), () {
-      if (!mounted) return;
+    _timer = Timer(const Duration(seconds: 4), _goNext);
+  }
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder:
-              (_) =>
-                  AuthService.isSignedIn
-                      ? const HomeScreen()
-                      : const LoginScreen(),
-        ),
-      );
-    });
+  void _goNext() {
+    _timer?.cancel();
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) =>
+                AuthService.isSignedIn
+                    ? const HomeScreen()
+                    : const LoginScreen(),
+      ),
+    );
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _cartController.dispose();
     super.dispose();
   }
@@ -64,151 +71,154 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8F1),
-      body: Stack(
-        children: [
-          Positioned(
-            top: -90,
-            left: -90,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: const BoxDecoration(
-                color: energyOrange,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -110,
-            right: -90,
-            child: Container(
-              width: 240,
-              height: 240,
-              decoration: const BoxDecoration(
-                color: ecoGreen,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 32,
+      body: GestureDetector(
+        onTap: _goNext,
+        child: Stack(
+          children: [
+            Positioned(
+              top: -90,
+              left: -90,
+              child: Container(
+                width: 220,
+                height: 220,
+                decoration: const BoxDecoration(
+                  color: energyOrange,
+                  shape: BoxShape.circle,
                 ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SlideTransition(
-                        position: _cartAnimation,
-                        child: Image.asset(
-                          'lib/assets/images/logo.png',
-                          width: 160,
-                          height: 160,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      RichText(
-                        textAlign: TextAlign.center,
-                        text: const TextSpan(
-                          style: TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.bold,
-                            height: 1.1,
+              ),
+            ),
+            Positioned(
+              bottom: -110,
+              right: -90,
+              child: Container(
+                width: 240,
+                height: 240,
+                decoration: const BoxDecoration(
+                  color: ecoGreen,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 32,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SlideTransition(
+                          position: _cartAnimation,
+                          child: Image.asset(
+                            'lib/assets/images/logo.png',
+                            width: 160,
+                            height: 160,
+                            fit: BoxFit.contain,
                           ),
-                          children: [
-                            TextSpan(
-                              text: 'Recart ',
-                              style: TextStyle(color: deepNavy),
+                        ),
+                        const SizedBox(height: 10),
+                        RichText(
+                          textAlign: TextAlign.center,
+                          text: const TextSpan(
+                            style: TextStyle(
+                              fontSize: 42,
+                              fontWeight: FontWeight.bold,
+                              height: 1.1,
                             ),
-                            TextSpan(
-                              text: 'mart',
-                              style: TextStyle(color: energyOrange),
+                            children: [
+                              TextSpan(
+                                text: 'Recart ',
+                                style: TextStyle(color: deepNavy),
+                              ),
+                              TextSpan(
+                                text: 'mart',
+                                style: TextStyle(color: energyOrange),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Buy  •  Sell  •  Recycle',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 2.5,
+                            color: deepNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 34),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Expanded(
+                              child: _SplashFeature(
+                                icon: Icons.shopping_bag_outlined,
+                                label: 'New\nProducts',
+                                color: deepNavy,
+                              ),
+                            ),
+                            _buildDivider(),
+                            const Expanded(
+                              child: _SplashFeature(
+                                icon: Icons.autorenew,
+                                label: 'Used\nProducts',
+                                color: energyOrange,
+                              ),
+                            ),
+                            _buildDivider(),
+                            const Expanded(
+                              child: _SplashFeature(
+                                icon: Icons.recycling,
+                                label: 'Refurbished &\nRecycled Goods',
+                                color: ecoGreen,
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Buy  •  Sell  •  Recycle',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 2.5,
-                          color: deepNavy,
-                        ),
-                      ),
-                      const SizedBox(height: 34),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Expanded(
-                            child: _SplashFeature(
-                              icon: Icons.shopping_bag_outlined,
-                              label: 'New\nProducts',
-                              color: deepNavy,
-                            ),
+                        const SizedBox(height: 38),
+                        const Text(
+                          'More than a store..',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            height: 1.25,
+                            color: deepNavy,
                           ),
-                          _buildDivider(),
-                          const Expanded(
-                            child: _SplashFeature(
-                              icon: Icons.autorenew,
-                              label: 'Used\nProducts',
-                              color: energyOrange,
-                            ),
+                        ),
+                        const Text(
+                          'A smarter choice',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            height: 1.25,
+                            color: energyOrange,
                           ),
-                          _buildDivider(),
-                          const Expanded(
-                            child: _SplashFeature(
-                              icon: Icons.recycling,
-                              label: 'Refurbished &\nRecycled Goods',
-                              color: ecoGreen,
-                            ),
+                        ),
+                        const SizedBox(height: 34),
+                        const SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: CircularProgressIndicator(
+                            color: energyOrange,
+                            strokeWidth: 3,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 38),
-                      const Text(
-                        'More than a store..',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                          color: deepNavy,
                         ),
-                      ),
-                      const Text(
-                        'A smarter choice',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          height: 1.25,
-                          color: energyOrange,
-                        ),
-                      ),
-                      const SizedBox(height: 34),
-                      const SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: CircularProgressIndicator(
-                          color: energyOrange,
-                          strokeWidth: 3,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

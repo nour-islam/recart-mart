@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firestore_service.dart';
+import 'listings_service.dart';
 
 class FavoritesService {
   static const String _key = 'favorite_product_ids';
@@ -10,9 +11,14 @@ class FavoritesService {
       ValueNotifier<Set<String>>(<String>{});
 
   static Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedIds = prefs.getStringList(_key) ?? <String>[];
-    favoriteIds.value = savedIds.toSet();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedIds = prefs.getStringList(_key) ?? <String>[];
+      favoriteIds.value =
+          savedIds.where((id) => ListingsService.findById(id) != null).toSet();
+    } catch (_) {
+      favoriteIds.value = <String>{};
+    }
     final remote = await FirestoreService.fetchWishlist();
     if (remote.isNotEmpty) {
       favoriteIds.value = {...favoriteIds.value, ...remote};

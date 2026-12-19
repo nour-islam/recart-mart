@@ -17,6 +17,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   static const Color ecoGreen = Color(0xFF22C55E);
 
   late String selectedCondition;
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _categoryKey = GlobalKey();
 
   final List<_Condition> conditions = const [
     _Condition(
@@ -63,6 +65,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
@@ -94,6 +102,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: ListView(
+            controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
               const Text(
@@ -129,6 +138,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       setState(() {
                         selectedCondition = condition.name;
                       });
+                      final target = _categoryKey.currentContext;
+                      if (target != null) {
+                        Scrollable.ensureVisible(
+                          target,
+                          duration: const Duration(milliseconds: 450),
+                          curve: Curves.easeOut,
+                        );
+                      }
                     },
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
@@ -185,6 +202,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 child: TextButton(
                   onPressed: () {
                     setState(() => selectedCondition = 'All');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder:
+                            (_) => const ProductsScreen(
+                              condition: 'All',
+                              category: 'All',
+                            ),
+                      ),
+                    );
                   },
                   child: const Text('Show All Products'),
                 ),
@@ -194,6 +221,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 selectedCondition == 'All'
                     ? 'Shop by Category'
                     : '$selectedCondition Products by Category',
+                key: _categoryKey,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

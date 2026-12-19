@@ -222,14 +222,24 @@ class _CartItemCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  product.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: deepNavy,
+                InkWell(
+                  onTap:
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (_) => ProductDetailsScreen(product: product),
+                        ),
+                      ),
+                  child: Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: deepNavy,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -268,7 +278,26 @@ class _CartItemCard extends StatelessWidget {
               IconButton(
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
-                onPressed: () => CartService.remove(product.id),
+                onPressed: () async {
+                  final quantity = item.quantity;
+                  await CartService.remove(product.id);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text('${product.name} removed from cart'),
+                        action: SnackBarAction(
+                          label: 'Undo',
+                          onPressed:
+                              () => CartService.add(
+                                product.id,
+                                quantity: quantity,
+                              ),
+                        ),
+                      ),
+                    );
+                },
                 icon: const Icon(
                   Icons.delete_outline,
                   size: 22,
@@ -307,10 +336,12 @@ class _CartItemCard extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed:
-                        () => CartService.setQuantity(
-                          product.id,
-                          item.quantity + 1,
-                        ),
+                        item.quantity >= 10
+                            ? null
+                            : () => CartService.setQuantity(
+                              product.id,
+                              item.quantity + 1,
+                            ),
                     icon: const Icon(Icons.add_circle_outline, color: deepNavy),
                   ),
                 ],

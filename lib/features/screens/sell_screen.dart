@@ -63,24 +63,32 @@ class _SellScreenState extends State<SellScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isPublishing = true);
-
     final price = int.parse(_priceController.text.trim());
     final oldPriceText = _oldPriceController.text.trim();
     final oldPrice = oldPriceText.isEmpty ? price : int.parse(oldPriceText);
 
-    await ListingsService.addListing(
-      name: _nameController.text.trim(),
-      condition: _selectedCondition,
-      category: _selectedCategory,
-      price: price,
-      oldPrice: oldPrice,
-      description: _descriptionController.text.trim(),
-      sellerName: AuthService.displayName,
-      imageUrl:
-          _imageUrlController.text.trim().isEmpty
-              ? null
-              : _imageUrlController.text.trim(),
-    );
+    try {
+      await ListingsService.addListing(
+        name: _nameController.text.trim(),
+        condition: _selectedCondition,
+        category: _selectedCategory,
+        price: price,
+        oldPrice: oldPrice,
+        description: _descriptionController.text.trim(),
+        sellerName: AuthService.displayName,
+        imageUrl:
+            _imageUrlController.text.trim().isEmpty
+                ? null
+                : _imageUrlController.text.trim(),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isPublishing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not publish. Please try again.')),
+      );
+      return;
+    }
 
     if (!mounted) return;
 
@@ -111,9 +119,9 @@ class _SellScreenState extends State<SellScreen> {
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
-                ListingsService.removeListing(product.id);
-                Navigator.pop(dialogContext);
+              onPressed: () async {
+                await ListingsService.removeListing(product.id);
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
               child: const Text(
                 'Delete',

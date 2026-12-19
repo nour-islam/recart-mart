@@ -7,6 +7,7 @@ import 'account_screen.dart';
 import 'cart_screen.dart';
 import 'categories_screen.dart';
 import 'notifications_screen.dart';
+import 'products_screen.dart';
 import 'search_screen.dart';
 import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
@@ -32,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// shows the condition idea at a glance.
   List<Product> get products {
     final all = ListingsService.allProducts;
-    final featured = <Product>[...ListingsService.userProducts.value];
+    final featured = <Product>[...ListingsService.userProducts.value.take(2)];
     for (final condition in ['New', 'Used', 'Refurbished', 'Recycled']) {
       final best =
           all.where((p) => p.condition == condition).toList()
@@ -51,9 +52,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: 'View Cart',
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CartScreen()),
+                ),
+          ),
+        ),
+      );
   }
 
   void _openCategories({String condition = 'All'}) {
@@ -307,7 +320,17 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const Spacer(),
                           TextButton(
-                            onPressed: () => _openCategories(),
+                            onPressed:
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (_) => const ProductsScreen(
+                                          condition: 'All',
+                                          category: 'All',
+                                        ),
+                                  ),
+                                ),
                             child: const Text('See All →'),
                           ),
                         ],

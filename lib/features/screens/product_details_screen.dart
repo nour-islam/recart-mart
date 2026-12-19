@@ -212,7 +212,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   const Icon(Icons.star, color: energyOrange, size: 20),
                   const SizedBox(width: 4),
                   Text(
-                    '${product.rating.toStringAsFixed(1)} (${product.reviews} reviews)',
+                    product.reviews == 0
+                        ? 'New listing - no reviews yet'
+                        : '${product.rating.toStringAsFixed(1)} (${product.reviews} reviews)',
                     style: const TextStyle(color: Colors.black54),
                   ),
                 ],
@@ -402,7 +404,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
                     return InkWell(
                       onTap: () {
-                        Navigator.pushReplacement(
+                        Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => ProductDetailsScreen(product: item),

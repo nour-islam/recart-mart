@@ -32,9 +32,12 @@ class CartService {
 
     try {
       final decoded = jsonDecode(saved) as Map<String, dynamic>;
-      items.value = decoded.map(
-        (id, quantity) => MapEntry(id, (quantity as num).toInt()),
-      );
+      items.value = {
+        for (final entry in decoded.entries)
+          if ((entry.value as num).toInt() > 0 &&
+              ListingsService.findById(entry.key) != null)
+            entry.key: (entry.value as num).toInt().clamp(1, 10),
+      };
     } catch (_) {
       items.value = <String, int>{};
     }
@@ -54,7 +57,7 @@ class CartService {
   }
 
   static int get totalItems =>
-      items.value.values.fold(0, (sum, quantity) => sum + quantity);
+      cartItems.fold(0, (sum, item) => sum + item.quantity);
 
   static int get subtotal => cartItems.fold(0, (sum, item) => sum + item.total);
 
@@ -67,7 +70,7 @@ class CartService {
 
   static Future<void> add(String productId, {int quantity = 1}) async {
     final updated = Map<String, int>.from(items.value);
-    updated[productId] = (updated[productId] ?? 0) + quantity;
+    updated[productId] = ((updated[productId] ?? 0) + quantity).clamp(1, 10);
     items.value = updated;
     await _save();
   }
@@ -77,7 +80,7 @@ class CartService {
     if (quantity <= 0) {
       updated.remove(productId);
     } else {
-      updated[productId] = quantity;
+      updated[productId] = quantity.clamp(1, 10);
     }
     items.value = updated;
     await _save();

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/products_data.dart';
 import '../models/product.dart';
 import 'auth_service.dart';
+import 'cart_service.dart';
+import 'favorites_service.dart';
 import 'firestore_service.dart';
 
 /// Products added by the current user from the Sell screen.
@@ -110,6 +112,10 @@ class ListingsService {
     userProducts.value =
         userProducts.value.where((p) => p.id != productId).toList();
     await _save();
+    await CartService.remove(productId);
+    if (FavoritesService.isFavorite(productId)) {
+      await FavoritesService.toggle(productId);
+    }
     await FirestoreService.deleteListing(productId);
   }
 

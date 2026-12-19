@@ -262,7 +262,7 @@ class ApiService {
       color: _conditionColors[json['condition']] ?? const Color(0xFF0B1F44),
       description: json['description'] as String? ?? '',
       conditionNote: json['conditionNote'] as String? ?? '',
-      sellerName: json['sellerName'] as String? ?? '',
+      sellerName: json['sellerName'] as String? ?? 'Recart Mart Seller',
       sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 0,
       sellerSales: (json['sellerSales'] as num?)?.toInt() ?? 0,
     );
@@ -281,21 +281,40 @@ class ApiService {
   Future<Map<String, dynamic>> _get(
     String path, [
     Map<String, String>? query,
-  ]) async => _decode(await _client.get(_uri(path, query), headers: _headers));
+  ]) async => _decode(
+    await _client
+        .get(_uri(path, query), headers: _headers)
+        .timeout(const Duration(seconds: 15)),
+  );
 
   Future<Map<String, dynamic>> _post(String path, Object body) async => _decode(
-    await _client.post(_uri(path), headers: _headers, body: jsonEncode(body)),
+    await _client
+        .post(_uri(path), headers: _headers, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 15)),
   );
 
   Future<Map<String, dynamic>> _put(String path, Object body) async => _decode(
-    await _client.put(_uri(path), headers: _headers, body: jsonEncode(body)),
+    await _client
+        .put(_uri(path), headers: _headers, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 15)),
   );
 
-  Future<Map<String, dynamic>> _delete(String path) async =>
-      _decode(await _client.delete(_uri(path), headers: _headers));
+  Future<Map<String, dynamic>> _delete(String path) async => _decode(
+    await _client
+        .delete(_uri(path), headers: _headers)
+        .timeout(const Duration(seconds: 15)),
+  );
 
   Map<String, dynamic> _decode(http.Response response) {
-    final decoded = jsonDecode(response.body);
+    Object? decoded;
+    try {
+      decoded =
+          response.body.isEmpty
+              ? <String, dynamic>{}
+              : jsonDecode(response.body);
+    } catch (_) {
+      throw ApiException(response.statusCode, 'Unexpected API response');
+    }
     if (decoded is! Map<String, dynamic>) {
       throw ApiException(response.statusCode, 'Unexpected API response');
     }
