@@ -41,13 +41,20 @@ class Product {
     this.sellerId,
   });
 
-  /// Photo to show everywhere: the stored [imageUrl] when present,
-  /// otherwise the deterministic catalogue photo for this product
-  /// (Firestore documents seeded before photos existed have no
-  /// imageUrl yet, and they must still show a real photo).
+  /// Photo to show everywhere.
+  ///
+  /// Catalogue products (featured ids and `gen-...` ids) always use
+  /// the corrected type-matched photo from product_images.dart:
+  /// Firestore documents seeded with an earlier, wrong `imageUrl`
+  /// (e.g. grilled chicken for an air fryer) must not keep showing
+  /// the wrong subject. Seller listings (`user-...` ids) keep their
+  /// own uploaded/stored image, falling back to the type-matched
+  /// photo only when they have none.
   String get displayImageUrl {
-    final url = imageUrl?.trim() ?? '';
-    if (url.isNotEmpty) return url;
+    if (!isCatalogueProductId(id)) {
+      final url = imageUrl?.trim() ?? '';
+      if (url.isNotEmpty) return url;
+    }
     return productImageUrlFor(id: id, name: name, category: category);
   }
 
