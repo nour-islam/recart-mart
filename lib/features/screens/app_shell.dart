@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/auth_service.dart';
 import '../../services/cart_service.dart';
 import 'account_screen.dart';
 import 'cart_screen.dart';
@@ -353,6 +354,13 @@ class AppShell extends StatelessWidget {
   }
 
   Widget _buildBottomBar(BuildContext context) {
+    return ValueListenableBuilder<UserRole>(
+      valueListenable: AuthService.roleNotifier,
+      builder: (context, role, _) => _buildBottomBarForRole(context, role),
+    );
+  }
+
+  Widget _buildBottomBarForRole(BuildContext context, UserRole role) {
     return Container(
       key: const ValueKey('app-shell-bottom-nav'),
       decoration: const BoxDecoration(
@@ -380,7 +388,16 @@ class AppShell extends StatelessWidget {
   }
 
   Widget _buildTab(BuildContext context, int index) {
-    final tab = _tabs[index];
+    final baseTab = _tabs[index];
+    // Sellers get a Dashboard tab; customers get Sell (Become a Seller).
+    final tab =
+        index == 2 && AuthService.isSeller
+            ? (
+              icon: Icons.storefront_outlined,
+              selectedIcon: Icons.storefront,
+              label: 'Dashboard',
+            )
+            : baseTab;
     final selected = index == effectiveIndex;
     // Selected: filled orange icon + bold orange label on a soft
     // orange pill. Unselected: outline icon + slate label. Home is

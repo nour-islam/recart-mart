@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_shell.dart';
 
 import '../../widgets/product_image.dart';
+import '../../widgets/role_selector.dart';
 import '../../core/currency.dart';
 import 'package:flutter/services.dart';
 
@@ -10,6 +11,7 @@ import '../../models/product.dart';
 import '../../services/auth_service.dart';
 import '../../services/listings_service.dart';
 import 'product_details_screen.dart';
+import 'seller_profile_screen.dart';
 
 class SellScreen extends StatefulWidget {
   const SellScreen({super.key});
@@ -48,6 +50,9 @@ class _SellScreenState extends State<SellScreen> {
   final _descriptionController = TextEditingController();
   final _imageUrlController = TextEditingController();
 
+  final _addProductKey = GlobalKey();
+  final _listingsKey = GlobalKey();
+
   String _selectedCondition = 'Used';
   String _selectedCategory = 'Electronics';
   bool _isPublishing = false;
@@ -78,7 +83,7 @@ class _SellScreenState extends State<SellScreen> {
         price: price,
         oldPrice: oldPrice,
         description: _descriptionController.text.trim(),
-        sellerName: AuthService.displayName,
+        sellerName: AuthService.storeName,
         imageUrl:
             _imageUrlController.text.trim().isEmpty
                 ? null
@@ -139,6 +144,7 @@ class _SellScreenState extends State<SellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AuthService.isSeller) return _buildBecomeSeller(context);
     return AppShell(
       title: 'Seller Dashboard',
       currentIndex: 2,
@@ -169,17 +175,19 @@ class _SellScreenState extends State<SellScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Sell with ${AuthService.displayName}',
+                            AuthService.storeName,
                             style: const TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
                               color: deepNavy,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
+                          const RoleBadge(role: UserRole.seller),
+                          const SizedBox(height: 6),
                           const Text(
-                            'List new, used, refurbished or recycled '
-                            'products. Buy • Sell • Recycle',
+                            'Your seller dashboard: list new, used, '
+                            'refurbished or recycled products.',
                             style: TextStyle(color: Colors.black54),
                           ),
                         ],
@@ -211,13 +219,70 @@ class _SellScreenState extends State<SellScreen> {
                         value: formatPrice(totalValue),
                         color: ecoGreen,
                       ),
+                      _StatCard(
+                        icon: Icons.star_outline,
+                        label: 'Seller Rating',
+                        value:
+                            listings.isEmpty
+                                ? 'New'
+                                : (listings.fold<double>(
+                                          0,
+                                          (sum, p) => sum + p.sellerRating,
+                                        ) /
+                                        listings.length)
+                                    .toStringAsFixed(1),
+                        color: deepNavy,
+                      ),
                     ],
                   );
                 },
               ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => _scrollTo(_addProductKey),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: const Text('Add Product'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: energyOrange,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _scrollTo(_listingsKey),
+                      icon: const Icon(Icons.inventory_2_outlined),
+                      label: const Text('My Listings'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (_) => SellerProfileScreen(
+                                  sellerName: AuthService.storeName,
+                                ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.storefront_outlined),
+                      label: const Text('View Store'),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Add a Product',
+                key: _addProductKey,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -440,8 +505,9 @@ class _SellScreenState extends State<SellScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'My Listings',
+                key: _listingsKey,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -498,6 +564,148 @@ class _SellScreenState extends State<SellScreen> {
                     ],
                   );
                 },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _scrollTo(GlobalKey key) {
+    final target = key.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 450),
+      );
+    }
+  }
+
+  /// Customers see an intro, not the dashboard: selling is a seller
+  /// account feature, with a one-tap upgrade (no dead end).
+  Widget _buildBecomeSeller(BuildContext context) {
+    return AppShell(
+      title: 'Sell on Recart Mart',
+      currentIndex: 2,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [deepNavy, Color(0xFF14315E)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.storefront_outlined,
+                      size: 52,
+                      color: ecoGreen,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Become a Seller',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'You are signed in as a Customer. Open a seller '
+                      'store to list new, used, refurbished and '
+                      'recycled products and manage them from your '
+                      'own Seller Dashboard.',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 16),
+                    const RoleBadge(role: UserRole.customer),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final benefit in const [
+                (
+                  Icons.add_circle_outline,
+                  'Add products',
+                  'Condition first, then category — your products '
+                      'appear in the shop right away.',
+                ),
+                (
+                  Icons.inventory_2_outlined,
+                  'Manage listings',
+                  'See your products, their value and delete '
+                      'anything anytime.',
+                ),
+                (
+                  Icons.storefront_outlined,
+                  'Your own store page',
+                  'Customers can open your store and follow you.',
+                ),
+              ])
+                Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade200),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(benefit.$1, color: energyOrange, size: 28),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              benefit.$2,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: deepNavy,
+                              ),
+                            ),
+                            Text(
+                              benefit.$3,
+                              style: const TextStyle(color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 54,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final switched = await showBecomeSellerDialog(context);
+                    if (switched && mounted) setState(() {});
+                  },
+                  icon: const Icon(Icons.storefront_outlined),
+                  label: const Text(
+                    'Open My Store',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ecoGreen,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

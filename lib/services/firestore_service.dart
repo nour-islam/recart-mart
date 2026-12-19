@@ -196,16 +196,33 @@ class FirestoreService {
     required String uid,
     required String name,
     required String email,
+    String role = 'customer',
+    String? storeName,
   }) async {
     if (!isAvailable) return;
     try {
       await _db.collection('users').doc(uid).set({
         'name': name,
         'email': email,
+        'role': role,
+        'storeName': storeName,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (error) {
       debugPrint('Firestore saveUserProfile failed: $error');
+    }
+  }
+
+  /// Profile incl. role ('customer' | 'seller') and storeName.
+  /// Null in demo mode / missing doc / offline: callers then fall
+  /// back to the local session, and a missing role means customer.
+  static Future<Map<String, dynamic>?> fetchUserProfile(String uid) async {
+    if (!isAvailable) return null;
+    try {
+      final doc = await _db.collection('users').doc(uid).get();
+      return doc.data();
+    } catch (_) {
+      return null;
     }
   }
 

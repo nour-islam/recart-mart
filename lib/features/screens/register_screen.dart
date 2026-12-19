@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
+import '../../widgets/role_selector.dart';
 import 'home_screen.dart';
+import 'sell_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.initialRole = UserRole.customer});
+
+  final UserRole initialRole;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -19,10 +23,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
+  final storeNameController = TextEditingController();
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
   bool isLoading = false;
+  late UserRole selectedRole = widget.initialRole;
 
   @override
   void dispose() {
@@ -30,6 +36,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
+    storeNameController.dispose();
     super.dispose();
   }
 
@@ -71,6 +78,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       name: name,
       email: email,
       password: password,
+      role: selectedRole,
+      storeName: storeNameController.text.trim(),
     );
 
     if (!mounted) return;
@@ -80,7 +89,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (error == null) {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        MaterialPageRoute(
+          builder:
+              (_) =>
+                  AuthService.isSeller
+                      ? const SellScreen()
+                      : const HomeScreen(),
+        ),
         (route) => false,
       );
     } else {
@@ -191,11 +206,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'Join Recart Mart and choose smart.',
-                          style: TextStyle(color: Colors.black54),
+                        Text(
+                          selectedRole == UserRole.seller
+                              ? 'Open your store and start selling.'
+                              : 'Join Recart Mart and choose smart.',
+                          style: const TextStyle(color: Colors.black54),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 18),
+                        const Text(
+                          'I want to join as',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: deepNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        RoleSelector(
+                          selected: selectedRole,
+                          onChanged:
+                              (role) => setState(() => selectedRole = role),
+                        ),
+                        const SizedBox(height: 20),
                         TextField(
                           controller: nameController,
                           autofillHints: const [AutofillHints.name],
@@ -206,6 +237,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             icon: Icons.person_outline,
                           ),
                         ),
+                        if (selectedRole == UserRole.seller) ...[
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: storeNameController,
+                            textInputAction: TextInputAction.next,
+                            decoration: _inputDecoration(
+                              label: 'Store Name',
+                              hint: 'e.g. Nour Store',
+                              icon: Icons.storefront_outlined,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 16),
                         TextField(
                           controller: emailController,
@@ -289,8 +332,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                    : const Text(
-                                      'Create Account',
+                                    : Text(
+                                      selectedRole == UserRole.seller
+                                          ? 'Create Seller Account'
+                                          : 'Create Customer Account',
                                       style: TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.bold,

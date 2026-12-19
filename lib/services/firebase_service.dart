@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
@@ -32,6 +33,13 @@ class FirebaseService {
         await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
         );
+      }
+      if (kIsWeb) {
+        // Keep the user signed in across browser restarts: log in
+        // once, then Splash goes straight into the app.
+        try {
+          await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
+        } catch (_) {}
       }
       _available = true;
       _lastError = null;

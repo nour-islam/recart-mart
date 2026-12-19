@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
+import '../../widgets/role_selector.dart';
 import 'home_screen.dart';
+import 'sell_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -21,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool obscurePassword = true;
   bool isLoading = false;
+  UserRole selectedRole = UserRole.customer;
 
   @override
   void dispose() {
@@ -89,7 +92,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => isLoading = true);
 
-    final error = await AuthService.login(email: email, password: password);
+    final error = await AuthService.login(
+      email: email,
+      password: password,
+      role: selectedRole,
+    );
 
     if (!mounted) return;
 
@@ -98,7 +105,13 @@ class _LoginScreenState extends State<LoginScreen> {
     if (error == null) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        MaterialPageRoute(
+          builder:
+              (_) =>
+                  AuthService.isSeller
+                      ? const SellScreen()
+                      : const HomeScreen(),
+        ),
       );
     } else {
       _showMessage(error);
@@ -202,11 +215,27 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            'Login to continue shopping smart.',
-                            style: TextStyle(color: Colors.black54),
+                          Text(
+                            selectedRole == UserRole.seller
+                                ? 'Login to your store dashboard.'
+                                : 'Login to continue shopping smart.',
+                            style: const TextStyle(color: Colors.black54),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 18),
+                          const Text(
+                            'I am logging in as',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: deepNavy,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          RoleSelector(
+                            selected: selectedRole,
+                            onChanged:
+                                (role) => setState(() => selectedRole = role),
+                          ),
+                          const SizedBox(height: 20),
                           TextField(
                             controller: emailController,
                             keyboardType: TextInputType.emailAddress,
@@ -276,8 +305,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                           strokeWidth: 2,
                                         ),
                                       )
-                                      : const Text(
-                                        'Login',
+                                      : Text(
+                                        selectedRole == UserRole.seller
+                                            ? 'Login as Seller'
+                                            : 'Login as Customer',
                                         style: TextStyle(
                                           fontSize: 17,
                                           fontWeight: FontWeight.bold,
@@ -296,7 +327,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => const RegisterScreen(),
+                                      builder:
+                                          (_) => RegisterScreen(
+                                            initialRole: selectedRole,
+                                          ),
                                     ),
                                   );
                                 },

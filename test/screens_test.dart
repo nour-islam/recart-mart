@@ -51,8 +51,15 @@ void main() {
     await pumpPhone(tester, const AccountScreen());
     expect(find.text('My Orders'), findsOneWidget);
 
+    // Signed out / customer: Sell tab is the Become a Seller intro.
+    // The seller dashboard itself is covered in auth_roles_test.dart.
     await pumpPhone(tester, const SellScreen());
-    expect(find.text('Seller Dashboard'), findsOneWidget);
-    expect(find.text('Publish Product'), findsOneWidget);
+    expect(find.text('Become a Seller'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Open My Store'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Open My Store'), findsOneWidget);
   });
 }

@@ -12,6 +12,7 @@ import '../../services/listings_service.dart';
 import '../../services/firebase_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/orders_service.dart';
+import '../../widgets/role_selector.dart';
 import 'cart_screen.dart';
 import 'login_screen.dart';
 import 'sell_screen.dart';
@@ -116,6 +117,22 @@ class AccountScreen extends StatelessWidget {
                             email,
                             style: const TextStyle(color: Colors.white70),
                           ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              RoleBadge(role: AuthService.currentRole),
+                              if (AuthService.isSeller)
+                                Text(
+                                  AuthService.storeName,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          ),
                           const SizedBox(height: 6),
                           const Text(
                             'Buy • Sell • Recycle',
@@ -217,9 +234,18 @@ class AccountScreen extends StatelessWidget {
                 },
               ),
               _MenuTile(
-                icon: Icons.add_circle_outline,
-                title: 'Sell on Recart Mart',
-                subtitle: 'Add a product and manage your listings',
+                icon:
+                    AuthService.isSeller
+                        ? Icons.storefront_outlined
+                        : Icons.add_circle_outline,
+                title:
+                    AuthService.isSeller
+                        ? 'Seller Dashboard'
+                        : 'Become a Seller',
+                subtitle:
+                    AuthService.isSeller
+                        ? 'Manage ${AuthService.storeName} and your listings'
+                        : 'Open a store and sell your products',
                 onTap: () {
                   Navigator.push(
                     context,
@@ -227,6 +253,32 @@ class AccountScreen extends StatelessWidget {
                   );
                 },
               ),
+              if (AuthService.isSeller)
+                _MenuTile(
+                  icon: Icons.shopping_bag_outlined,
+                  title: 'Switch to Customer',
+                  subtitle: 'Shop as a customer (your store stays saved)',
+                  onTap: () async {
+                    await AuthService.switchRole(UserRole.customer);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'You are now shopping as a Customer. '
+                            'Log in as Seller next time to open your store.',
+                          ),
+                        ),
+                      );
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AccountScreen(),
+                        ),
+                        (route) => false,
+                      );
+                    }
+                  },
+                ),
               const SizedBox(height: 8),
               Text(
                 'My Orders',
