@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 import 'products_screen.dart';
-import 'search_screen.dart';
+import 'go_green_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   final String initialCondition;
@@ -278,16 +278,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               const SizedBox(height: 16),
               InkWell(
                 onTap: () {
-                  setState(() => selectedCondition = 'Recycled');
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder:
-                          (_) => const ProductsScreen(
-                            condition: 'Recycled',
-                            category: 'All',
-                          ),
-                    ),
+                    MaterialPageRoute(builder: (_) => const GoGreenScreen()),
                   );
                 },
                 borderRadius: BorderRadius.circular(18),
@@ -308,7 +301,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Go Green',
+                              'Go Green ♻️',
                               style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.bold,
@@ -317,7 +310,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'Buy used. Reduce waste.',
+                              'Shop recycled & pre-loved items: save money '
+                              'and give things a second life instead of '
+                              'throwing them away. Tap to see how.',
                               style: TextStyle(color: Colors.black54),
                             ),
                           ],
@@ -327,24 +322,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Popular Brands',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: deepNavy,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Row(
-                children: [
-                  _BrandCard('Samsung'),
-                  _BrandCard('iPhone'),
-                  _BrandCard('Sony'),
-                  _BrandCard('Nike'),
-                ],
               ),
             ],
           ),
@@ -374,43 +351,4 @@ class _Category {
   final Color color;
 
   const _Category(this.name, this.icon, this.color);
-}
-
-class _BrandCard extends StatelessWidget {
-  final String name;
-
-  const _BrandCard(this.name);
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => SearchScreen(initialQuery: name)),
-          );
-        },
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          height: 58,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Center(
-            child: Text(
-              name,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0B1F44),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
 import 'home_screen.dart';
-import 'login_screen.dart';
+import 'auth_screens.dart';
 import 'sell_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -53,7 +53,7 @@ class _SplashScreenState extends State<SplashScreen>
     _navigated = true;
     // Log in once: restore the saved session (Firebase Auth or local
     // fallback) and go straight in. Only a signed-out user, or a
-    // session that fails to restore, sees Login again.
+    // session that fails to restore, sees the Customer/Seller choice again.
     try {
       await AuthService.load().timeout(const Duration(seconds: 5));
     } catch (_) {}
@@ -64,7 +64,7 @@ class _SplashScreenState extends State<SplashScreen>
         builder:
             (_) =>
                 !AuthService.isSignedIn
-                    ? const LoginScreen()
+                    ? const WelcomeChoiceScreen()
                     : AuthService.isSeller
                     ? const SellScreen()
                     : const HomeScreen(),

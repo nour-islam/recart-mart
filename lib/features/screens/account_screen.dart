@@ -14,7 +14,7 @@ import '../../services/firestore_service.dart';
 import '../../services/orders_service.dart';
 import '../../widgets/role_selector.dart';
 import 'cart_screen.dart';
-import 'login_screen.dart';
+import 'auth_screens.dart';
 import 'sell_screen.dart';
 import 'wishlist_screen.dart';
 
@@ -32,7 +32,7 @@ class AccountScreen extends StatelessWidget {
         return AlertDialog(
           title: const Text('Log out?'),
           content: const Text(
-            'You will go back to the login screen. '
+            'You will go back to the Customer / Seller choice screen. '
             'Your cart, wishlist and orders stay saved on this device.',
           ),
           actions: [
@@ -46,7 +46,9 @@ class AccountScreen extends StatelessWidget {
                 if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const WelcomeChoiceScreen(),
+                  ),
                   (route) => false,
                 );
               },

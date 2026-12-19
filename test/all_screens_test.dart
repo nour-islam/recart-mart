@@ -8,11 +8,11 @@ import 'package:recart_mart/features/screens/cart_screen.dart';
 import 'package:recart_mart/features/screens/categories_screen.dart';
 import 'package:recart_mart/features/screens/checkout_screen.dart';
 import 'package:recart_mart/features/screens/home_screen.dart';
-import 'package:recart_mart/features/screens/login_screen.dart';
+import 'package:recart_mart/features/screens/auth_screens.dart';
+import 'package:recart_mart/features/screens/go_green_screen.dart';
 import 'package:recart_mart/features/screens/notifications_screen.dart';
 import 'package:recart_mart/features/screens/product_details_screen.dart';
 import 'package:recart_mart/features/screens/products_screen.dart';
-import 'package:recart_mart/features/screens/register_screen.dart';
 import 'package:recart_mart/features/screens/search_screen.dart';
 import 'package:recart_mart/features/screens/sell_screen.dart';
 import 'package:recart_mart/features/screens/seller_profile_screen.dart';
@@ -47,8 +47,12 @@ void main() {
     tester,
   ) async {
     final screens = <String, Widget>{
-      'Login': const LoginScreen(),
-      'Register': const RegisterScreen(),
+      'Welcome Choice': const WelcomeChoiceScreen(),
+      'Customer Login': const CustomerLoginScreen(),
+      'Seller Login': const SellerLoginScreen(),
+      'Customer Register': const CustomerRegisterScreen(),
+      'Seller Register': const SellerRegisterScreen(),
+      'Go Green': const GoGreenScreen(),
       'Home': const HomeScreen(),
       'Categories': const CategoriesScreen(initialCondition: 'Used'),
       'Products Used Electronics': const ProductsScreen(
@@ -79,8 +83,12 @@ void main() {
   // Individual pumps so a failure names the broken screen.
   for (final entry
       in <String, Widget Function()>{
-        'Login': () => const LoginScreen(),
-        'Register': () => const RegisterScreen(),
+        'Welcome Choice': () => const WelcomeChoiceScreen(),
+        'Customer Login': () => const CustomerLoginScreen(),
+        'Seller Login': () => const SellerLoginScreen(),
+        'Customer Register': () => const CustomerRegisterScreen(),
+        'Seller Register': () => const SellerRegisterScreen(),
+        'Go Green': () => const GoGreenScreen(),
         'Categories': () => const CategoriesScreen(initialCondition: 'Used'),
         'Search': () => const SearchScreen(),
         'Seller':

@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:recart_mart/features/screens/account_screen.dart';
-import 'package:recart_mart/features/screens/login_screen.dart';
-import 'package:recart_mart/features/screens/register_screen.dart';
+import 'package:recart_mart/features/screens/auth_screens.dart';
 import 'package:recart_mart/features/screens/sell_screen.dart';
 import 'package:recart_mart/features/screens/splash_screen.dart';
 import 'package:recart_mart/services/auth_service.dart';
@@ -15,7 +14,7 @@ Future<void> pumpPhone(WidgetTester tester, Widget screen) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: screen));
+  await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: screen));
   await tester.pump();
 }
 
@@ -121,22 +120,74 @@ void main() {
   });
 
   group('customer vs seller UI', () {
-    testWidgets('login and register show Customer/Seller selector', (
+    testWidgets('choice screen leads to two different login pages', (
       tester,
     ) async {
-      await pumpPhone(tester, const LoginScreen());
-      expect(find.byKey(const ValueKey('role-customer')), findsOneWidget);
-      expect(find.byKey(const ValueKey('role-seller')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('role-seller')));
-      await tester.pump();
-      expect(find.text('Login as Seller'), findsOneWidget);
+      await pumpPhone(tester, const WelcomeChoiceScreen());
+      expect(find.byKey(const ValueKey('choice-customer')), findsOneWidget);
+      expect(find.byKey(const ValueKey('choice-seller')), findsOneWidget);
+      expect(find.textContaining("I'm a Customer"), findsOneWidget);
+      expect(find.textContaining("I'm a Seller"), findsOneWidget);
 
-      await pumpPhone(tester, const RegisterScreen());
-      expect(find.byKey(const ValueKey('role-seller')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('role-seller')));
-      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('choice-customer')));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back, shopper'), findsOneWidget);
+      expect(find.text('Login & Start Shopping'), findsOneWidget);
+      expect(find.text('SELLER CENTER'), findsNothing);
+      // No toggle on the page itself; switching is a link to the
+      // other page.
+      expect(find.byKey(const ValueKey('role-seller')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Are you a seller? Seller Login'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Are you a seller? Seller Login'));
+      await tester.pumpAndSettle();
+      expect(find.text('SELLER CENTER'), findsOneWidget);
+      expect(find.text('Welcome back, seller'), findsOneWidget);
+      expect(find.text('Login to Seller Dashboard'), findsOneWidget);
+      expect(find.text('Welcome back, shopper'), findsNothing);
+    });
+
+    testWidgets('customer and seller register pages are different', (
+      tester,
+    ) async {
+      await pumpPhone(tester, const CustomerRegisterScreen());
+      expect(find.text('Create your shopping account'), findsOneWidget);
+      expect(find.text('Store Name'), findsNothing);
+      expect(find.text('Create Customer Account'), findsOneWidget);
+
+      await pumpPhone(tester, const SellerRegisterScreen());
+      expect(find.text('SELLER CENTER'), findsOneWidget);
+      expect(find.text('Open your store'), findsOneWidget);
       expect(find.text('Store Name'), findsOneWidget);
       expect(find.text('Create Seller Account'), findsOneWidget);
+    });
+
+    testWidgets('wrong login page is rejected with page guidance', (
+      tester,
+    ) async {
+      await AuthService.register(
+        name: 'Nour Islam',
+        email: 'seller@example.com',
+        password: 'secret1',
+        role: UserRole.seller,
+        storeName: 'Nour Store',
+      );
+      await AuthService.logout();
+
+      await pumpPhone(tester, const CustomerLoginScreen());
+      await tester.enterText(
+        find.byType(TextField).first,
+        'seller@example.com',
+      );
+      await tester.enterText(find.byType(TextField).at(1), 'secret1');
+      await tester.tap(find.text('Login & Start Shopping'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('use the Seller login page'), findsOneWidget);
+      expect(AuthService.isSignedIn, isFalse);
     });
 
     testWidgets('customer sees Become a Seller, seller sees dashboard', (
@@ -200,14 +251,17 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Seller Dashboard'), findsOneWidget);
-      expect(find.text('Welcome Back'), findsNothing);
+      expect(find.text('Welcome! How will you use Recart mart?'), findsNothing);
 
       await AuthService.logout();
       await pumpPhone(tester, const SplashScreen());
       await tester.tap(find.byType(GestureDetector).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Welcome Back'), findsOneWidget);
+      expect(
+        find.text('Welcome! How will you use Recart mart?'),
+        findsOneWidget,
+      );
     });
   });
 }

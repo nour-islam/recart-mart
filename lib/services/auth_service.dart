@@ -221,7 +221,7 @@ class AuthService {
           final prefs = await SharedPreferences.getInstance();
           await _clearSession(prefs);
           return 'This account is registered as a ${storedRole.label}. '
-              'Please choose ${storedRole.label} above and log in again.';
+              'Please use the ${storedRole.label} login page instead.';
         }
         _setRole(storedRole);
         currentStoreName = profile?['storeName'] as String?;
@@ -247,7 +247,7 @@ class AuthService {
       final storedRole = UserRole.fromValue(savedRole);
       if (storedRole != role) {
         return 'This account is registered as a ${storedRole.label}. '
-            'Please choose ${storedRole.label} above and log in again.';
+            'Please use the ${storedRole.label} login page instead.';
       }
       currentUserName = prefs.getString(_accountNameKey);
       currentStoreName = prefs.getString(_accountStoreKey);
