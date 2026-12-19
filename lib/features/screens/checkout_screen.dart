@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 import 'package:flutter/services.dart';
 
@@ -200,6 +201,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           for (final item in cartItems) ...[
                             Row(
                               children: [
+                                ProductImage(
+                                  product: item.product,
+                                  width: 48,
+                                  height: 48,
+                                  borderRadius: 10,
+                                  iconSize: 24,
+                                ),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     '${item.product.name} x${item.quantity}',

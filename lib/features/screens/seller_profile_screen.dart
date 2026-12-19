@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -190,7 +191,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    mainAxisExtent: 262,
+                    mainAxisExtent: 302,
                   ),
                   itemBuilder: (context, index) {
                     final product = sellerProducts[index];
@@ -216,18 +217,10 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              height: 76,
+                            ProductImage(
+                              product: product,
+                              height: 96,
                               width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: product.color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Icon(
-                                product.icon,
-                                size: 42,
-                                color: product.color,
-                              ),
                             ),
                             const SizedBox(height: 10),
                             Text(

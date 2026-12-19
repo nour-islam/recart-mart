@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 import 'package:flutter/services.dart';
 
@@ -615,14 +616,11 @@ class _ListingCard extends StatelessWidget {
               );
             },
             borderRadius: BorderRadius.circular(14),
-            child: Container(
+            child: ProductImage(
+              product: product,
               width: 64,
               height: 64,
-              decoration: BoxDecoration(
-                color: product.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(product.icon, size: 34, color: product.color),
+              iconSize: 34,
             ),
           ),
           const SizedBox(width: 12),

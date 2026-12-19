@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 
 import '../../services/cart_service.dart';
@@ -196,15 +197,7 @@ class _CartItemCard extends StatelessWidget {
               );
             },
             borderRadius: BorderRadius.circular(14),
-            child: Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: product.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(product.icon, size: 40, color: product.color),
-            ),
+            child: ProductImage(product: product, width: 76, height: 76),
           ),
           const SizedBox(width: 12),
           Expanded(

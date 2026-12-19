@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/product_images.dart';
+
 class Product {
   final String id;
   final String name;
@@ -38,6 +40,16 @@ class Product {
     this.imageUrl,
     this.sellerId,
   });
+
+  /// Photo to show everywhere: the stored [imageUrl] when present,
+  /// otherwise the deterministic catalogue photo for this product
+  /// (Firestore documents seeded before photos existed have no
+  /// imageUrl yet, and they must still show a real photo).
+  String get displayImageUrl {
+    final url = imageUrl?.trim() ?? '';
+    if (url.isNotEmpty) return url;
+    return productImageUrlFor(id: id, name: name, category: category);
+  }
 
   int get discountPercent {
     if (oldPrice <= price) return 0;

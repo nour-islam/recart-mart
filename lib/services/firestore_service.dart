@@ -48,7 +48,7 @@ class FirestoreService {
       'sellerId': product.sellerId,
       'sellerRating': product.sellerRating,
       'sellerSales': product.sellerSales,
-      'imageUrl': product.imageUrl,
+      'imageUrl': product.displayImageUrl,
       'seeded': seeded,
       'updatedAt': FieldValue.serverTimestamp(),
     };

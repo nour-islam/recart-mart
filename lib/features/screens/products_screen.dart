@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 
 import '../../models/product.dart';
@@ -230,7 +231,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 crossAxisCount: 2,
                                 crossAxisSpacing: 12,
                                 mainAxisSpacing: 12,
-                                mainAxisExtent: 308,
+                                mainAxisExtent: 344,
                               ),
                           itemBuilder: (context, index) {
                             return _ProductCard(product: products[index]);
@@ -318,15 +319,7 @@ class _ProductCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Container(
-              height: 64,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: product.color.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(product.icon, size: 42, color: product.color),
-            ),
+            ProductImage(product: product, height: 96, width: double.infinity),
             const SizedBox(height: 8),
             Text(
               product.name,

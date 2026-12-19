@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
+import 'product_images.dart';
 
 /// Sample catalogue for the Recart Mart demo.
 ///
@@ -745,6 +746,11 @@ List<Product> _generatedProducts() {
               (4.5 + ((index * 29) % 5) / 10).toStringAsFixed(1),
             ),
             sellerSales: 60 + (index * 97) % 2400,
+            imageUrl: productImageUrlFor(
+              id: 'gen-$categoryIndex-$condition-$i',
+              name: item.name,
+              category: category,
+            ),
           ),
         );
         index++;

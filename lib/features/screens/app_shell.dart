@@ -42,8 +42,10 @@ class AppShell extends StatelessWidget {
   final String? title;
 
   /// Selected bottom-tab index: 0 Home, 1 Categories, 2 Sell,
-  /// 3 Wishlist, 4 Account. -1 means no tab is selected (pushed pages
-  /// such as Product Details or Checkout).
+  /// 3 Wishlist, 4 Account. -1 means a pushed page (Product Details,
+  /// Cart, Checkout, Search...): it inherits the tab the user came
+  /// from, so exactly one tab is always clearly selected and Home
+  /// never looks selected while browsing Categories.
   final int currentIndex;
 
   /// Extra header actions (e.g. favourite/share on Product Details).
@@ -67,12 +69,30 @@ class AppShell extends StatelessWidget {
   static const Color ecoGreen = Color(0xFF22C55E);
   static const Color background = Color(0xFFF8F9FC);
 
-  static const List<({IconData icon, String label})> _tabs = [
-    (icon: Icons.home, label: 'Home'),
-    (icon: Icons.grid_view, label: 'Categories'),
-    (icon: Icons.add_circle, label: 'Sell'),
-    (icon: Icons.favorite_border, label: 'Wishlist'),
-    (icon: Icons.person_outline, label: 'Account'),
+  /// Last tab the user was on; pushed pages inherit it.
+  static int lastTabIndex = 0;
+
+  static const Color unselectedColor = Color(0xFF64748B);
+
+  static const List<({IconData icon, IconData selectedIcon, String label})>
+  _tabs = [
+    (icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
+    (
+      icon: Icons.grid_view_outlined,
+      selectedIcon: Icons.grid_view,
+      label: 'Categories',
+    ),
+    (
+      icon: Icons.add_circle_outline,
+      selectedIcon: Icons.add_circle,
+      label: 'Sell',
+    ),
+    (
+      icon: Icons.favorite_border,
+      selectedIcon: Icons.favorite,
+      label: 'Wishlist',
+    ),
+    (icon: Icons.person_outline, selectedIcon: Icons.person, label: 'Account'),
   ];
 
   static Widget _tabScreen(int index) {
@@ -93,6 +113,7 @@ class AppShell extends StatelessWidget {
   /// Jump straight to a bottom tab from anywhere, clearing the pushed
   /// stack so the tab page becomes the new root.
   static void goToTab(BuildContext context, int index) {
+    lastTabIndex = index;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => _tabScreen(index)),
       (route) => false,
@@ -107,8 +128,11 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  int get effectiveIndex => currentIndex >= 0 ? currentIndex : lastTabIndex;
+
   @override
   Widget build(BuildContext context) {
+    if (currentIndex >= 0) lastTabIndex = currentIndex;
     final canPop = Navigator.of(context).canPop();
     final backVisible = showBack ?? canPop;
 
@@ -166,7 +190,7 @@ class AppShell extends StatelessWidget {
                         onTap:
                             navigationEnabled
                                 ? () {
-                                  if (currentIndex != 0) {
+                                  if (effectiveIndex != 0) {
                                     goToTab(context, 0);
                                   }
                                 }
@@ -341,7 +365,7 @@ class AppShell extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: SizedBox(
-              height: 62,
+              height: 68,
               child: Row(
                 children: [
                   for (var i = 0; i < _tabs.length; i++)
@@ -357,9 +381,11 @@ class AppShell extends StatelessWidget {
 
   Widget _buildTab(BuildContext context, int index) {
     final tab = _tabs[index];
-    final selected = index == currentIndex;
-    final color =
-        selected ? energyOrange : (index == 2 ? energyOrange : deepNavy);
+    final selected = index == effectiveIndex;
+    // Selected: filled orange icon + bold orange label on a soft
+    // orange pill. Unselected: outline icon + slate label. Home is
+    // never filled/blue while another section is active.
+    final color = selected ? energyOrange : unselectedColor;
     return InkWell(
       key: ValueKey('app-shell-tab-$index'),
       onTap:
@@ -371,22 +397,44 @@ class AppShell extends StatelessWidget {
                 goToTab(context, index);
               }
               : null,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(tab.icon, size: index == 2 ? 30 : 24, color: color),
-          const SizedBox(height: 2),
-          Text(
-            tab.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              color: selected ? energyOrange : deepNavy,
-            ),
+      child: Center(
+        child: Container(
+          key:
+              selected
+                  ? ValueKey('app-shell-tab-selected-$index')
+                  : ValueKey('app-shell-tab-unselected-$index'),
+          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color:
+                selected
+                    ? energyOrange.withValues(alpha: 0.14)
+                    : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
           ),
-        ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                selected ? tab.selectedIcon : tab.icon,
+                size: index == 2 ? 28 : 23,
+                color: color,
+              ),
+              const SizedBox(height: 1),
+              Text(
+                tab.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

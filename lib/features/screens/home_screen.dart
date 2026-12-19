@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 
 import '../../models/product.dart';
@@ -29,6 +30,14 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Trending: the user's own listings first, then a curated mix with
   /// the best-rated product of each condition, so the section always
   /// shows the condition idea at a glance.
+  @override
+  void initState() {
+    super.initState();
+    // Firestore is the real catalogue source when online; retry here
+    // in case the startup fetch raced sign-in or a flaky network.
+    ListingsService.loadRemote();
+  }
+
   List<Product> get products {
     final all = ListingsService.allProducts;
     final featured = <Product>[...ListingsService.userProducts.value.take(2)];
@@ -223,9 +232,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              ValueListenableBuilder<List<Product>>(
-                valueListenable: ListingsService.userProducts,
-                builder: (context, listings, _) {
+              AnimatedBuilder(
+                animation: Listenable.merge([
+                  ListingsService.userProducts,
+                  ListingsService.remoteProducts,
+                ]),
+                builder: (context, _) {
                   final trending = products;
                   return GridView.builder(
                     shrinkWrap: true,
@@ -236,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 336,
+                          mainAxisExtent: 368,
                         ),
                     itemBuilder: (context, index) {
                       final product = trending[index];
@@ -384,15 +396,7 @@ class _ProductCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Container(
-              height: 64,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: product.color.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(product.icon, size: 42, color: product.color),
-            ),
+            ProductImage(product: product, height: 96, width: double.infinity),
             const SizedBox(height: 8),
             Text(
               product.name,

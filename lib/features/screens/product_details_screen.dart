@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_shell.dart';
 import 'package:flutter/services.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 
 import '../../models/product.dart';
@@ -135,26 +136,37 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
             children: [
-              Container(
-                height: 300,
-                decoration: BoxDecoration(
-                  color: product.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child:
-                    (product.imageUrl != null && product.imageUrl!.isNotEmpty)
-                        ? Image.network(
-                          product.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder:
-                              (_, __, ___) => Icon(
-                                product.icon,
-                                size: 150,
-                                color: product.color,
-                              ),
-                        )
-                        : Icon(product.icon, size: 150, color: product.color),
+              Stack(
+                children: [
+                  ProductImage(
+                    product: product,
+                    height: 300,
+                    width: double.infinity,
+                    borderRadius: 24,
+                    iconSize: 150,
+                  ),
+                  Positioned(
+                    left: 14,
+                    bottom: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: product.color,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        product.condition,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               Row(
@@ -390,7 +402,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
               const SizedBox(height: 12),
               SizedBox(
-                height: 205,
+                height: 225,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: similarProducts.length,
@@ -419,18 +431,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              height: 76,
+                            ProductImage(
+                              product: item,
+                              height: 84,
                               width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: item.color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Icon(
-                                item.icon,
-                                size: 42,
-                                color: item.color,
-                              ),
                             ),
                             const SizedBox(height: 10),
                             Text(

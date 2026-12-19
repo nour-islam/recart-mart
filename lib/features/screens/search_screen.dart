@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shell.dart';
 
+import '../../widgets/product_image.dart';
 import '../../core/currency.dart';
 import '../../models/product.dart';
 import '../../services/cart_service.dart';
@@ -181,9 +182,12 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               Expanded(
-                child: ValueListenableBuilder<List<Product>>(
-                  valueListenable: ListingsService.userProducts,
-                  builder: (context, listings, _) {
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([
+                    ListingsService.userProducts,
+                    ListingsService.remoteProducts,
+                  ]),
+                  builder: (context, _) {
                     final results = _results;
 
                     if (results.isEmpty) {
@@ -256,7 +260,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   crossAxisCount: 2,
                                   crossAxisSpacing: 12,
                                   mainAxisSpacing: 12,
-                                  mainAxisExtent: 308,
+                                  mainAxisExtent: 344,
                                 ),
                             itemBuilder: (context, index) {
                               return _SearchCard(product: results[index]);
@@ -350,15 +354,7 @@ class _SearchCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Container(
-              height: 64,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: product.color.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(product.icon, size: 42, color: product.color),
-            ),
+            ProductImage(product: product, height: 96, width: double.infinity),
             const SizedBox(height: 8),
             Text(
               product.name,

@@ -563,7 +563,11 @@ class _BackendStatusCardState extends State<_BackendStatusCard> {
       final count = await FirestoreService.seedCatalogue();
       await ListingsService.loadRemote();
       if (!mounted) return;
-      setState(() => _message = 'Seeded $count products into Firestore.');
+      setState(
+        () =>
+            _message =
+                'Seeded/updated $count products with photos in Firestore.',
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() => _message = 'Seeding failed: $error');
@@ -624,7 +628,7 @@ class _BackendStatusCardState extends State<_BackendStatusCard> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                       : const Icon(Icons.upload_outlined),
-              label: const Text('Seed 347 products to Firestore'),
+              label: const Text('Seed / update 347 products + photos'),
             ),
           ],
           if (_message != null) ...[
