@@ -74,8 +74,13 @@ the same time — and keeps good products in use instead of in landfill.
 ## Tech Stack
 
 - **Flutter / Dart** (Material 3)
+- **Node.js + Express REST API** in [`backend/`](backend/README.md):
+  JWT authentication, products filtered by condition × category,
+  sellers, wishlist, cart and orders — with Swagger docs at `/docs`
+  and a seeded catalogue of 320 products (10 per condition × category)
 - **shared_preferences** for local persistence: favorites, cart, orders
-  and user listings are stored on the device
+  and user listings are stored on the device, so the app demo works
+  fully offline even before the API is hosted
 - Clean structure: `lib/core` (colors, theme, currency),
   `lib/models`, `lib/data`, `lib/services`, `lib/features/screens`
 
@@ -93,11 +98,43 @@ flutter analyze
 flutter test
 ```
 
+## Backend API
+
+The REST API lives in [`backend/`](backend/README.md) (Node.js +
+Express, JWT auth, JSON-file storage, OpenAPI/Swagger docs, automated
+tests). Run it locally:
+
+```bash
+cd backend
+npm install
+npm start        # http://localhost:3000  (docs at /docs)
+npm test
+```
+
+Demo account: `demo@recartmart.app` / `demo1234`. Try the core filter:
+
+```bash
+curl "http://localhost:3000/products?condition=Used&category=Electronics"
+```
+
+The Flutter client for the API is `lib/services/api_service.dart`.
+The app uses its built-in local catalogue by default, so the demo
+never breaks if no server is hosted yet. Once the API is deployed
+(free-tier steps for Render/Railway are in
+[`backend/README.md`](backend/README.md)), point the app at it with:
+
+```bash
+flutter run --dart-define=RECART_API_URL=https://your-api.onrender.com
+```
+
 ## Roadmap
 
-- **Firebase backend** (next step): Firebase Authentication for real
-  accounts, Cloud Firestore for products, orders and listings shared
-  between users, and Firebase Storage for product photos:
+- **Deploy the API** to a free host (Render/Railway steps in
+  [`backend/README.md`](backend/README.md)) and switch the app's data
+  source from the local catalogue to `ApiService`
+- **Firebase (optional alternative)**: Firebase Authentication,
+  Cloud Firestore and Storage could replace or complement the custom
+  API later:
 
   ```bash
   flutter pub add firebase_core firebase_auth cloud_firestore

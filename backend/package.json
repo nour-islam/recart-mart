@@ -1,0 +1,21 @@
+{
+  "name": "recart-mart-api",
+  "version": "1.0.0",
+  "description": "ReCart Mart REST API - shop by product condition (New / Used / Refurbished / Recycled) and category",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
