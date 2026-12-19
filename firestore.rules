@@ -87,6 +87,25 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+
+    // Product reviews: anyone can read them; a signed-in user can
+    // create/edit only their own review (one per product, doc id is
+    // productId_userId). Re-publish these rules in Firebase Console
+    // for online review saving; the app keeps a local copy meanwhile.
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() >= 3
+        && request.resource.data.comment.size() <= 1000;
+      allow delete: if signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
     // Deny everything else.
     match /{document=**} {
       allow read, write: if false;

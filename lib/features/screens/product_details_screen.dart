@@ -4,6 +4,7 @@ import 'app_shell.dart';
 import 'package:flutter/services.dart';
 
 import '../../widgets/product_image.dart';
+import '../../widgets/product_reviews.dart';
 import '../../core/currency.dart';
 
 import '../../models/product.dart';
@@ -392,6 +393,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+              ProductReviewsSection(product: product),
+              const SizedBox(height: 24),
               const Text(
                 'Similar Products',
                 style: TextStyle(
@@ -402,7 +405,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
               const SizedBox(height: 12),
               SizedBox(
-                height: 225,
+                height: 238,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: similarProducts.length,

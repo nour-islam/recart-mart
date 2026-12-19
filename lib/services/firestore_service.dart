@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../data/products_data.dart';
 import '../models/order.dart';
 import '../models/product.dart';
+import '../models/review.dart';
 import 'firebase_service.dart';
 import 'listings_service.dart';
 
@@ -18,6 +19,7 @@ import 'listings_service.dart';
 ///   users/{uid}/cart/current       { items: {productId: quantity} }
 ///   orders/{orderId}                userId, items, totals, payment fields
 ///   users/{uid}/following/{seller}  followed sellers
+///   reviews/{productId}_{userId}    product reviews (public read)
 ///
 /// Every method is a safe no-op / empty result when Firebase is not
 /// configured yet, so local demo mode keeps working unchanged.
@@ -325,6 +327,54 @@ class FirestoreService {
       return orders;
     } catch (_) {
       return const [];
+    }
+  }
+
+  // ---- Reviews ---------------------------------------------------------------
+
+  /// Public read: everyone sees a product's reviews.
+  static Future<List<ProductReview>> fetchReviews(String productId) async {
+    if (!isAvailable) return const [];
+    try {
+      final snapshot =
+          await _db
+              .collection('reviews')
+              .where('productId', isEqualTo: productId)
+              .get();
+      return snapshot.docs.map((doc) {
+        final data = {...doc.data(), 'id': doc.id};
+        final createdAt = data['createdAt'];
+        if (createdAt is Timestamp) {
+          data['createdAt'] = createdAt.toDate().toIso8601String();
+        }
+        return ProductReview.fromJson(data);
+      }).toList();
+    } catch (error) {
+      debugPrint('Firestore fetchReviews failed: $error');
+      return const [];
+    }
+  }
+
+  /// Create/edit my review. Doc id is productId_userId, so one review
+  /// per user per product is enforced by construction. Returns false
+  /// when Firebase is unavailable or the write is rejected (e.g. the
+  /// updated firestore.rules are not published yet) — the local copy
+  /// in ReviewsService still keeps the review on this device.
+  static Future<bool> saveReview(ProductReview review) async {
+    if (!isAvailable || _uid == null) return false;
+    try {
+      await _db.collection('reviews').doc(review.id).set({
+        'productId': review.productId,
+        'userId': _uid,
+        'userName': review.userName,
+        'rating': review.rating,
+        'comment': review.comment,
+        'createdAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      return true;
+    } catch (error) {
+      debugPrint('Firestore saveReview failed: $error');
+      return false;
     }
   }
 }

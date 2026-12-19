@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import 'app_shell.dart';
 
 import '../../widgets/product_image.dart';
+import '../../widgets/product_reviews.dart';
 import '../../core/currency.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
+import '../../models/review.dart';
 import '../../services/listings_service.dart';
+import '../../services/reviews_service.dart';
 import 'categories_screen.dart';
 import 'product_details_screen.dart';
 
@@ -28,11 +31,13 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
   static const Color ecoGreen = Color(0xFF22C55E);
 
   bool isFollowing = false;
+  List<(ProductReview, String)> _sellerReviews = const [];
 
   @override
   void initState() {
     super.initState();
     _loadFollowing();
+    _loadReviews();
   }
 
   Future<void> _loadFollowing() async {
@@ -46,6 +51,27 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
               followed.contains(widget.sellerName) ||
               remote.contains(widget.sellerName),
     );
+  }
+
+  Future<void> _loadReviews() async {
+    final products =
+        ListingsService.allProducts
+            .where((product) => product.sellerName == widget.sellerName)
+            .take(8)
+            .toList();
+    final collected = <(ProductReview, String)>[];
+    for (final product in products) {
+      final real = await ReviewsService.load(product.id);
+      for (final review in ReviewsService.displayReviews(
+        product,
+        real,
+      ).take(2)) {
+        collected.add((review, product.name));
+      }
+    }
+    collected.sort((a, b) => b.$1.createdAt.compareTo(a.$1.createdAt));
+    if (!mounted) return;
+    setState(() => _sellerReviews = collected.take(5).toList());
   }
 
   Future<void> _toggleFollow() async {
@@ -256,6 +282,28 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     );
                   },
                 ),
+              if (_sellerReviews.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                const Text(
+                  'Recent Reviews',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: deepNavy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '★ ${sellerRating.toStringAsFixed(1)} seller rating • '
+                  'latest reviews on this seller\'s products',
+                  style: const TextStyle(color: Colors.black54),
+                ),
+                const SizedBox(height: 12),
+                for (final (review, productName) in _sellerReviews) ...[
+                  ReviewTile(review: review, productName: productName),
+                  const SizedBox(height: 10),
+                ],
+              ],
             ],
           ),
         ),
