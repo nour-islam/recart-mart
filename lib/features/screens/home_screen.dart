@@ -12,8 +12,10 @@ import 'products_screen.dart';
 import 'search_screen.dart';
 import '../../services/cart_service.dart';
 import '../../services/favorites_service.dart';
+import '../../services/auth_service.dart';
 import '../../services/listings_service.dart';
 import 'product_details_screen.dart';
+import 'sell_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -123,6 +125,59 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 14),
+              if (AuthService.isSeller) ...[
+                InkWell(
+                  key: const ValueKey('home-seller-badge'),
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SellScreen()),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE7F8EE),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: ecoGreen.withValues(alpha: .45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.storefront_outlined,
+                          color: ecoGreen,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Seller • ${AuthService.storeName}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: deepNavy,
+                            ),
+                          ),
+                        ),
+                        const Text(
+                          'Open Dashboard',
+                          style: TextStyle(
+                            color: ecoGreen,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: ecoGreen),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(

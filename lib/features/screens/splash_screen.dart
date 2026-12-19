@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import 'home_screen.dart';
 import 'auth_screens.dart';
-import 'sell_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -63,10 +62,11 @@ class _SplashScreenState extends State<SplashScreen>
       MaterialPageRoute(
         builder:
             (_) =>
+                // Everyone lands on the normal Home; sellers reach
+                // their Dashboard from its bottom tab when they want
+                // to sell or manage the store.
                 !AuthService.isSignedIn
                     ? const WelcomeChoiceScreen()
-                    : AuthService.isSeller
-                    ? const SellScreen()
                     : const HomeScreen(),
       ),
     );

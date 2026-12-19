@@ -242,7 +242,7 @@ class AccountScreen extends StatelessWidget {
                         : Icons.add_circle_outline,
                 title:
                     AuthService.isSeller
-                        ? 'Seller Dashboard'
+                        ? 'My Store / Seller Dashboard'
                         : 'Become a Seller',
                 subtitle:
                     AuthService.isSeller

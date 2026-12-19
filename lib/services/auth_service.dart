@@ -35,7 +35,7 @@ enum UserRole {
 /// its own session (web persistence is set to LOCAL in
 /// [FirebaseService.initialize]) and the local fallback session lives
 /// in shared_preferences, so after Splash the app goes straight to
-/// Home / Seller Dashboard until the user explicitly logs out.
+/// Home until the user explicitly logs out.
 class AuthService {
   static const String _emailKey = 'auth_email';
   static const String _nameKey = 'auth_name';

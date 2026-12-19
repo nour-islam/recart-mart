@@ -146,7 +146,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('SELLER CENTER'), findsOneWidget);
       expect(find.text('Welcome back, seller'), findsOneWidget);
-      expect(find.text('Login to Seller Dashboard'), findsOneWidget);
+      expect(find.text('Login to Seller Center'), findsOneWidget);
       expect(find.text('Welcome back, shopper'), findsNothing);
     });
 
@@ -250,8 +250,16 @@ void main() {
       await tester.tap(find.byType(GestureDetector).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Seller Dashboard'), findsOneWidget);
+      // Seller lands on the normal Home like a buyer, with a store
+      // badge; the Dashboard is one tap away on its bottom tab.
+      expect(find.text('Buy New. Buy Used.\nChoose Smart.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-seller-badge')), findsOneWidget);
+      expect(find.text('Seller • Nour Store'), findsOneWidget);
+      expect(find.text('Seller Dashboard'), findsNothing);
       expect(find.text('Welcome! How will you use Recart mart?'), findsNothing);
+      await tester.tap(find.text('Dashboard'));
+      await tester.pumpAndSettle();
+      expect(find.text('Seller Dashboard'), findsOneWidget);
 
       await AuthService.logout();
       await pumpPhone(tester, const SplashScreen());

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
 import 'home_screen.dart';
-import 'sell_screen.dart';
 
 /// Entry + login + register screens, split by account type.
 ///
@@ -36,7 +35,9 @@ void _goHome(BuildContext context) {
     context,
     MaterialPageRoute(
       builder:
-          (_) => AuthService.isSeller ? const SellScreen() : const HomeScreen(),
+          // Both roles land on the normal Home; the seller Dashboard
+          // is one tap away on its bottom tab.
+          (_) => const HomeScreen(),
     ),
     (route) => false,
   );
@@ -1256,7 +1257,7 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
           ),
           const SizedBox(height: 4),
           _PrimaryButton(
-            label: 'Login to Seller Dashboard',
+            label: 'Login to Seller Center',
             color: _ecoGreen,
             isLoading: isLoading,
             onPressed: _login,
